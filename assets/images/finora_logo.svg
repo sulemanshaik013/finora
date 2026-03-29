@@ -1,0 +1,50 @@
+<svg width="512" height="512" viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg">
+
+  <!-- Background -->
+  <rect width="512" height="512" rx="100" fill="#000000"/>
+
+  <!-- Icon (Top Center) -->
+  <g transform="translate(0, -40)">
+    <!-- Flow Shape -->
+    <path d="M160 260 
+             C160 200, 220 160, 256 160 
+             C300 160, 350 200, 350 260 
+             C350 300, 320 330, 256 330 
+             C200 330, 160 300, 160 260Z"
+          fill="none"
+          stroke="#F5B000"
+          stroke-width="14"
+          stroke-linecap="round"/>
+
+    <!-- Arrow -->
+    <path d="M220 250 L256 210 L292 250"
+          fill="none"
+          stroke="#F5B000"
+          stroke-width="14"
+          stroke-linecap="round"
+          stroke-linejoin="round"/>
+
+    <!-- Center Node -->
+    <circle cx="256" cy="275" r="8" fill="#FFC933"/>
+  </g>
+
+  <!-- Brand Name -->
+  <text x="50%" y="390"
+        text-anchor="middle"
+        font-family="Inter, Arial, sans-serif"
+        font-size="48"
+        font-weight="600"
+        fill="#F5B000">
+    Finora
+  </text>
+
+  <!-- Tagline -->
+  <text x="50%" y="430"
+        text-anchor="middle"
+        font-family="Inter, Arial, sans-serif"
+        font-size="20"
+        fill="#9CA3AF">
+    Your Personal CFO
+  </text>
+
+</svg>
