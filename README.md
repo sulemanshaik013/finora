@@ -1,4 +1,4 @@
-# personal_cfo
+# Finora - Your Personal CFO
 
 A new Flutter project.
 
