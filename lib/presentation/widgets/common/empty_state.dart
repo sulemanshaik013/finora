@@ -25,7 +25,7 @@ class EmptyState extends StatelessWidget {
         children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
+            decoration: const BoxDecoration(
               color: AppTheme.elevatedSurfaceColor,
               shape: BoxShape.circle,
             ),
@@ -38,7 +38,8 @@ class EmptyState extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 48.0),
             child: Text(
               subtext,
-              style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
+              style: AppTextStyles.bodyMedium
+                  .copyWith(color: AppTheme.textSecondary),
               textAlign: TextAlign.center,
             ),
           ),

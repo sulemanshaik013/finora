@@ -35,25 +35,31 @@ class _SettingsScreenState extends State<SettingsScreen> {
           style: AppTextStyles.bodyLarge,
           decoration: InputDecoration(
             hintText: 'Enter your name',
-            hintStyle: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textMuted),
-            enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.borderColor)),
-            focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.accentAmber)),
+            hintStyle:
+                AppTextStyles.bodyLarge.copyWith(color: AppTheme.textMuted),
+            enabledBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppTheme.borderColor)),
+            focusedBorder: const UnderlineInputBorder(
+                borderSide: BorderSide(color: AppTheme.accentAmber)),
           ),
         ),
         actions: [
           TextButton(
             onPressed: () => Navigator.pop(context),
-            child: Text('Cancel', style: TextStyle(color: AppTheme.textSecondary)),
+            child: const Text('Cancel',
+                style: TextStyle(color: AppTheme.textSecondary)),
           ),
           TextButton(
             onPressed: () {
               final newName = controller.text.trim();
               if (newName.isNotEmpty) {
-                Provider.of<UserProvider>(context, listen: false).updateUserName(newName);
+                Provider.of<UserProvider>(context, listen: false)
+                    .updateUserName(newName);
                 Navigator.pop(context);
               }
             },
-            child: const Text('Save', style: TextStyle(color: AppTheme.accentAmber)),
+            child: const Text('Save',
+                style: TextStyle(color: AppTheme.accentAmber)),
           ),
         ],
       ),
@@ -65,7 +71,8 @@ class _SettingsScreenState extends State<SettingsScreen> {
       context: context,
       builder: (context) => const ConfirmationDialog(
         title: 'Delete All Data',
-        body: 'This will permanently delete all your transactions, budgets, and settings. This cannot be undone.',
+        body:
+            'This will permanently delete all your transactions, budgets, and settings. This cannot be undone.',
         confirmLabel: 'Delete Everything',
         isDestructive: true,
       ),
@@ -93,53 +100,56 @@ class _SettingsScreenState extends State<SettingsScreen> {
                 children: [
                   Text('Settings', style: AppTextStyles.displayLarge),
                   const SizedBox(height: 32),
-                  
                   _buildSectionCard([
                     _buildSettingRow(
                       label: 'NAME',
                       value: userProvider.userName,
                       onTap: () => _updateName(userProvider.userName),
-                      trailing: const Icon(Icons.edit, size: 16, color: AppTheme.accentAmber),
+                      trailing: const Icon(Icons.edit,
+                          size: 16, color: AppTheme.accentAmber),
                     ),
                     const Divider(color: AppTheme.borderColor),
                     _buildSettingRow(
                       label: 'MONTHLY INCOME',
-                      value: CurrencyFormatter.formatAmount(userProvider.monthlyIncome),
+                      value: CurrencyFormatter.formatAmount(
+                          userProvider.monthlyIncome),
                       onTap: () => context.push('/onboarding/income-setup'),
-                      trailing: const Icon(Icons.chevron_right, color: AppTheme.textMuted),
+                      trailing: const Icon(Icons.chevron_right,
+                          color: AppTheme.textMuted),
                     ),
                   ]),
-                  
                   const SizedBox(height: 24),
-                  
                   _buildSectionCard([
                     _buildSettingRow(
                       label: 'Budget Setup',
                       subtitle: 'Adjust your spending limits',
                       onTap: () => context.push('/onboarding/budget-setup'),
-                      trailing: const Icon(Icons.chevron_right, color: AppTheme.textMuted),
+                      trailing: const Icon(Icons.chevron_right,
+                          color: AppTheme.textMuted),
                     ),
                   ]),
-                  
                   const SizedBox(height: 24),
-                  
                   _buildSectionCard([
                     _buildSettingRow(
                       label: 'Import Data (CSV/JSON)',
                       onTap: () => context.push(AppRouter.comingSoon),
-                      trailing: const Icon(Icons.add_circle_outline, color: AppTheme.accentAmber),
+                      trailing: const Icon(Icons.add_circle_outline,
+                          color: AppTheme.accentAmber),
                     ),
                     const Divider(color: AppTheme.borderColor),
                     _buildSettingRow(
                       label: 'Export Data',
                       onTap: () => context.push(AppRouter.comingSoon),
-                      trailing: const Icon(Icons.download, color: AppTheme.accentAmber),
+                      trailing: const Icon(Icons.download,
+                          color: AppTheme.accentAmber),
                     ),
                     const Divider(color: AppTheme.borderColor),
                     _buildSettingRow(
                       label: 'Privacy Dashboard',
-                      onTap: () => context.push('${AppRouter.settings}/privacy'),
-                      trailing: const Icon(Icons.chevron_right, color: AppTheme.textMuted),
+                      onTap: () =>
+                          context.push('${AppRouter.settings}/privacy'),
+                      trailing: const Icon(Icons.chevron_right,
+                          color: AppTheme.textMuted),
                     ),
                     const Divider(color: AppTheme.borderColor),
                     _buildSettingRow(
@@ -150,30 +160,33 @@ class _SettingsScreenState extends State<SettingsScreen> {
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                            padding: const EdgeInsets.symmetric(
+                                horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
                               color: AppTheme.dangerRed.withOpacity(0.1),
                               borderRadius: BorderRadius.circular(4),
-                              border: Border.all(color: AppTheme.dangerRed.withOpacity(0.3)),
+                              border: Border.all(
+                                  color: AppTheme.dangerRed.withOpacity(0.3)),
                             ),
                             child: Text(
                               'Testing in Progress',
-                              style: AppTextStyles.labelSmall.copyWith(color: AppTheme.dangerRed, fontSize: 10),
+                              style: AppTextStyles.labelSmall.copyWith(
+                                  color: AppTheme.dangerRed, fontSize: 10),
                             ),
                           ),
                           const SizedBox(width: 8),
-                          const Icon(Icons.delete_outline, color: AppTheme.dangerRed),
+                          const Icon(Icons.delete_outline,
+                              color: AppTheme.dangerRed),
                         ],
                       ),
                     ),
                   ]),
-                  
                   const SizedBox(height: 48),
-                  
                   Center(
                     child: Text(
                       '© 2026 Finora • Developed by Vishal',
-                      style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted),
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppTheme.textMuted),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -215,14 +228,21 @@ class _SettingsScreenState extends State<SettingsScreen> {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(label, style: AppTextStyles.bodyLarge.copyWith(color: labelColor ?? AppTheme.textPrimary, fontWeight: FontWeight.w500)),
+                  Text(label,
+                      style: AppTextStyles.bodyLarge.copyWith(
+                          color: labelColor ?? AppTheme.textPrimary,
+                          fontWeight: FontWeight.w500)),
                   if (subtitle != null) ...[
                     const SizedBox(height: 2),
-                    Text(subtitle, style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted, fontSize: 10)),
+                    Text(subtitle,
+                        style: AppTextStyles.labelSmall
+                            .copyWith(color: AppTheme.textMuted, fontSize: 10)),
                   ],
                   if (value != null) ...[
                     const SizedBox(height: 4),
-                    Text(value, style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
+                    Text(value,
+                        style: AppTextStyles.bodyMedium
+                            .copyWith(color: AppTheme.textSecondary)),
                   ],
                 ],
               ),

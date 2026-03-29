@@ -1,4 +1,4 @@
-package com.example.finora
+package app.finora
 
 import io.flutter.embedding.android.FlutterActivity
 

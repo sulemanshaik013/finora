@@ -16,11 +16,12 @@ class ReviewTransactionsScreen extends StatefulWidget {
   const ReviewTransactionsScreen({super.key});
 
   @override
-  State<ReviewTransactionsScreen> createState() => _ReviewTransactionsScreenState();
+  State<ReviewTransactionsScreen> createState() =>
+      _ReviewTransactionsScreenState();
 }
 
 class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
-  int _currentIndex = 0;
+  final int _currentIndex = 0;
   List<Category> _categories = [];
 
   @override
@@ -38,9 +39,10 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
 
   void _confirmCurrent(Transaction tx) {
     context.read<TransactionProvider>().confirm(tx);
-    
+
     // Automatically advance or pop
-    final unconfirmedCount = context.read<TransactionProvider>().unconfirmed.length;
+    final unconfirmedCount =
+        context.read<TransactionProvider>().unconfirmed.length;
     if (_currentIndex >= unconfirmedCount - 1) {
       if (context.mounted) context.pop();
     } else {
@@ -62,26 +64,33 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
   @override
   Widget build(BuildContext context) {
     final unconfirmedList = context.watch<TransactionProvider>().unconfirmed;
-    
+
     // Safety check if we cleared them all while sheet or screen was up
     if (unconfirmedList.isEmpty) {
       // Use addPostFrameCallback to pop after build
       WidgetsBinding.instance.addPostFrameCallback((_) {
         if (mounted && context.canPop()) context.pop();
       });
-      return Scaffold(
+      return const Scaffold(
         backgroundColor: AppTheme.backgroundColor,
-        body: const Center(child: CircularProgressIndicator(color: AppTheme.accentAmber)),
+        body: Center(
+            child: CircularProgressIndicator(color: AppTheme.accentAmber)),
       );
     }
-    
+
     // Bound the index just in case
-    final safeIndex = _currentIndex < unconfirmedList.length ? _currentIndex : 0;
+    final safeIndex =
+        _currentIndex < unconfirmedList.length ? _currentIndex : 0;
     final tx = unconfirmedList[safeIndex];
 
     final category = _categories.firstWhere(
       (c) => c.id == tx.categoryId,
-      orElse: () => Category(id: 8, name: 'Other', iconCodepoint: Icons.grid_view.codePoint, colorHex: '#B0BEC5', isSystem: true),
+      orElse: () => Category(
+          id: 8,
+          name: 'Other',
+          iconCodepoint: Icons.grid_view.codePoint,
+          colorHex: '#B0BEC5',
+          isSystem: true),
     );
 
     return Scaffold(
@@ -98,19 +107,22 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                   Expanded(
                     child: Text(
                       '${unconfirmedList.length} new transactions need review',
-                      style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.backgroundColor, fontWeight: FontWeight.bold),
+                      style: AppTextStyles.bodyLarge.copyWith(
+                          color: AppTheme.backgroundColor,
+                          fontWeight: FontWeight.bold),
                     ),
                   ),
                   IconButton(
-                    icon: const Icon(Icons.close, color: AppTheme.backgroundColor),
+                    icon: const Icon(Icons.close,
+                        color: AppTheme.backgroundColor),
                     onPressed: () => context.pop(),
                   ),
                 ],
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Center Review Card
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 24.0),
@@ -131,7 +143,8 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                         shape: BoxShape.circle,
                       ),
                       child: Icon(
-                        IconData(category.iconCodepoint, fontFamily: 'MaterialIcons'),
+                        IconData(category.iconCodepoint,
+                            fontFamily: 'MaterialIcons'),
                         color: category.color,
                         size: 32,
                       ),
@@ -139,7 +152,8 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                     const SizedBox(height: 16),
                     Text(
                       'SUGGESTED: ${category.name.toUpperCase()}',
-                      style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted, letterSpacing: 1.0),
+                      style: AppTextStyles.labelSmall.copyWith(
+                          color: AppTheme.textMuted, letterSpacing: 1.0),
                     ),
                     const SizedBox(height: 24),
                     Text(
@@ -152,28 +166,38 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                     const SizedBox(height: 16),
                     Text(
                       CurrencyFormatter.formatAmount(tx.effectiveAmount),
-                      style: AppTextStyles.displayLarge.copyWith(color: AppTheme.accentAmber),
+                      style: AppTextStyles.displayLarge
+                          .copyWith(color: AppTheme.accentAmber),
                     ),
                     const SizedBox(height: 32),
-                    Divider(color: AppTheme.borderColor),
+                    const Divider(color: AppTheme.borderColor),
                     const SizedBox(height: 24),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Date & Time', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
-                        Text(DateFormatter.formatDateTimeStr(tx.dateTime), style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
+                        Text('Date & Time',
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(color: AppTheme.textMuted)),
+                        Text(DateFormatter.formatDateTimeStr(tx.dateTime),
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(color: AppTheme.textSecondary)),
                       ],
                     ),
                     const SizedBox(height: 12),
                     Row(
                       mainAxisAlignment: MainAxisAlignment.spaceBetween,
                       children: [
-                        Text('Source', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
+                        Text('Source',
+                            style: AppTextStyles.bodyMedium
+                                .copyWith(color: AppTheme.textMuted)),
                         Text(
-                          tx.source == TransactionSource.sms 
-                              ? 'Bank (SMS)' 
-                              : (tx.source == TransactionSource.manual ? 'Manual' : 'CSV Import'),
-                          style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
+                          tx.source == TransactionSource.sms
+                              ? 'Bank (SMS)'
+                              : (tx.source == TransactionSource.manual
+                                  ? 'Manual'
+                                  : 'CSV Import'),
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(color: AppTheme.textSecondary),
                         ),
                       ],
                     ),
@@ -181,9 +205,9 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                 ),
               ),
             ),
-            
+
             const Spacer(),
-            
+
             // Bottom Buttons
             Padding(
               padding: const EdgeInsets.all(24.0),
@@ -202,7 +226,9 @@ class _ReviewTransactionsScreenState extends State<ReviewTransactionsScreen> {
                       style: ElevatedButton.styleFrom(
                         backgroundColor: AppTheme.accentAmber,
                         foregroundColor: AppTheme.backgroundColor,
-                        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                        shape: RoundedRectangleBorder(
+                            borderRadius:
+                                BorderRadius.circular(AppTheme.chipRadius)),
                         padding: const EdgeInsets.symmetric(vertical: 16),
                       ),
                       onPressed: () => _confirmCurrent(tx),

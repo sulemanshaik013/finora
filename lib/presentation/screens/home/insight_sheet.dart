@@ -61,7 +61,7 @@ class InsightSheet extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           // Header Row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -70,14 +70,17 @@ class InsightSheet extends StatelessWidget {
                 children: [
                   Container(
                     padding: const EdgeInsets.all(8),
-                    decoration: BoxDecoration(
+                    decoration: const BoxDecoration(
                       color: AppTheme.elevatedSurfaceColor,
                       shape: BoxShape.circle,
                     ),
-                    child: Icon(_getTypeIcon(), color: _getSeverityColor(), size: 20),
+                    child: Icon(_getTypeIcon(),
+                        color: _getSeverityColor(), size: 20),
                   ),
                   const SizedBox(width: 12),
-                  Text('Spending Insight', style: AppTextStyles.labelMedium.copyWith(color: AppTheme.textMuted)),
+                  Text('Spending Insight',
+                      style: AppTextStyles.labelMedium
+                          .copyWith(color: AppTheme.textMuted)),
                 ],
               ),
               IconButton(
@@ -89,29 +92,32 @@ class InsightSheet extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 24),
-          
+
           // Insight Title
-          Text(insight.title, style: AppTextStyles.headingMedium.copyWith(color: AppTheme.textPrimary)),
+          Text(insight.title,
+              style: AppTextStyles.headingMedium
+                  .copyWith(color: AppTheme.textPrimary)),
           const SizedBox(height: 32),
-          
+
           // Chart Placeholder
           SizedBox(
             height: 200,
-            child: insight.type == InsightType.categorySpike 
+            child: insight.type == InsightType.categorySpike
                 ? _buildBarChart()
                 : _buildComparisonWidget(),
           ),
-          
+
           const SizedBox(height: 32),
-          
+
           // Insight Body
           Text(
-            insight.body, 
-            style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary, height: 1.5),
+            insight.body,
+            style: AppTextStyles.bodyLarge
+                .copyWith(color: AppTheme.textSecondary, height: 1.5),
           ),
-          
+
           const SizedBox(height: 48),
-          
+
           // Action Buttons
           SizedBox(
             width: double.infinity,
@@ -119,14 +125,17 @@ class InsightSheet extends StatelessWidget {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentAmber,
                 foregroundColor: AppTheme.backgroundColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: () {
                 Navigator.pop(context);
-                context.push('/onboarding/budget-setup'); // Will be settings/budget later
+                context.push(
+                    '/onboarding/budget-setup'); // Will be settings/budget later
               },
-              child: const Text('Set budget alert', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              child: const Text('Set budget alert',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             ),
           ),
           const SizedBox(height: 12),
@@ -135,13 +144,14 @@ class InsightSheet extends StatelessWidget {
             child: TextButton(
               onPressed: () {
                 Navigator.pop(context);
-                context.go('/transactions'); 
+                context.go('/transactions');
               },
               style: TextButton.styleFrom(
                 foregroundColor: AppTheme.accentAmber,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text('See all related transactions', style: TextStyle(fontWeight: FontWeight.w600)),
+              child: const Text('See all related transactions',
+                  style: TextStyle(fontWeight: FontWeight.w600)),
             ),
           ),
           const SizedBox(height: 32),
@@ -158,9 +168,12 @@ class InsightSheet extends StatelessWidget {
         minY: 0,
         titlesData: FlTitlesData(
           show: true,
-          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-          leftTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          topTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          rightTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+          leftTitles:
+              const AxisTitles(sideTitles: SideTitles(showTitles: false)),
           bottomTitles: AxisTitles(
             sideTitles: SideTitles(
               showTitles: true,
@@ -169,7 +182,9 @@ class InsightSheet extends StatelessWidget {
                 if (value >= 0 && value < days.length) {
                   return Padding(
                     padding: const EdgeInsets.only(top: 8.0),
-                    child: Text(days[value.toInt()], style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                    child: Text(days[value.toInt()],
+                        style: AppTextStyles.labelSmall
+                            .copyWith(color: AppTheme.textMuted)),
                   );
                 }
                 return const SizedBox();
@@ -219,9 +234,13 @@ class InsightSheet extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('CURRENT', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                Text('CURRENT',
+                    style: AppTextStyles.labelSmall
+                        .copyWith(color: AppTheme.textMuted)),
                 const SizedBox(height: 8),
-                Text('High', style: AppTextStyles.headingMedium.copyWith(color: _getSeverityColor())),
+                Text('High',
+                    style: AppTextStyles.headingMedium
+                        .copyWith(color: _getSeverityColor())),
               ],
             ),
           ),
@@ -230,9 +249,13 @@ class InsightSheet extends StatelessWidget {
             child: Column(
               mainAxisAlignment: MainAxisAlignment.center,
               children: [
-                Text('AVERAGE', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                Text('AVERAGE',
+                    style: AppTextStyles.labelSmall
+                        .copyWith(color: AppTheme.textMuted)),
                 const SizedBox(height: 8),
-                Text('Normal', style: AppTextStyles.headingMedium.copyWith(color: AppTheme.textPrimary)),
+                Text('Normal',
+                    style: AppTextStyles.headingMedium
+                        .copyWith(color: AppTheme.textPrimary)),
               ],
             ),
           ),

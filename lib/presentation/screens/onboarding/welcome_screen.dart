@@ -19,7 +19,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
       context: context,
       backgroundColor: AppTheme.elevatedSurfaceColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.cardRadius)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppTheme.cardRadius)),
       ),
       builder: (context) {
         return Padding(
@@ -30,11 +31,14 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             children: [
               Text('How Finora Works', style: AppTextStyles.headingMedium),
               const SizedBox(height: 16),
-              _buildBullet('All your data stays exclusively on this device. No servers.'),
+              _buildBullet(
+                  'All your data stays exclusively on this device. No servers.'),
               const SizedBox(height: 12),
-              _buildBullet('Finora automatically reads bank SMS alerts to track spending.'),
+              _buildBullet(
+                  'Finora automatically reads bank SMS alerts to track spending.'),
               const SizedBox(height: 12),
-              _buildBullet('Get AI-driven insights without exposing your transaction history to the cloud.'),
+              _buildBullet(
+                  'Get AI-driven insights without exposing your transaction history to the cloud.'),
               const SizedBox(height: 24),
               SizedBox(
                 width: double.infinity,
@@ -42,11 +46,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                   style: ElevatedButton.styleFrom(
                     backgroundColor: AppTheme.accentAmber,
                     foregroundColor: AppTheme.backgroundColor,
-                    shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                    shape: RoundedRectangleBorder(
+                        borderRadius:
+                            BorderRadius.circular(AppTheme.chipRadius)),
                     padding: const EdgeInsets.symmetric(vertical: 16),
                   ),
                   onPressed: () => Navigator.pop(context),
-                  child: const Text('Got it', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+                  child: const Text('Got it',
+                      style:
+                          TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
                 ),
               ),
             ],
@@ -65,7 +73,9 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           child: Icon(Icons.circle, size: 8, color: AppTheme.accentAmber),
         ),
         Expanded(
-          child: Text(text, style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
+          child: Text(text,
+              style: AppTextStyles.bodyMedium
+                  .copyWith(color: AppTheme.textSecondary)),
         ),
       ],
     );
@@ -88,13 +98,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             ),
           ),
           const Spacer(),
-          _FeatureRow(
+          const _FeatureRow(
             icon: Icons.shield_outlined,
             title: 'Privacy First',
             subtitle: 'No servers. Your data stays on your device.',
           ),
           const SizedBox(height: 24),
-          _FeatureRow(
+          const _FeatureRow(
             icon: Icons.chat_bubble_outline,
             title: 'Automated via SMS',
             subtitle: 'Tracks expenses securely from bank alerts.',
@@ -106,13 +116,15 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentAmber,
                 foregroundColor: AppTheme.backgroundColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: () {
                 context.push(AppRouter.onboardingSms);
               },
-              child: const Text('Get started', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              child: const Text('Get started',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             ),
           ),
           const SizedBox(height: 8),
@@ -124,7 +136,8 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 foregroundColor: AppTheme.textSecondary,
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text('How it works', style: TextStyle(fontWeight: FontWeight.w500)),
+              child: const Text('How it works',
+                  style: TextStyle(fontWeight: FontWeight.w500)),
             ),
           ),
           const SizedBox(height: 24),
@@ -139,7 +152,8 @@ class _FeatureRow extends StatelessWidget {
   final String title;
   final String subtitle;
 
-  const _FeatureRow({required this.icon, required this.title, required this.subtitle});
+  const _FeatureRow(
+      {required this.icon, required this.title, required this.subtitle});
 
   @override
   Widget build(BuildContext context) {
@@ -158,9 +172,13 @@ class _FeatureRow extends StatelessWidget {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w500)),
+              Text(title,
+                  style: AppTextStyles.bodyLarge
+                      .copyWith(fontWeight: FontWeight.w500)),
               const SizedBox(height: 4),
-              Text(subtitle, style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
+              Text(subtitle,
+                  style: AppTextStyles.bodyMedium
+                      .copyWith(color: AppTheme.textSecondary)),
             ],
           ),
         ),

@@ -37,7 +37,8 @@ class _HomeScreenState extends State<HomeScreen> {
       context: context,
       backgroundColor: AppTheme.elevatedSurfaceColor,
       shape: const RoundedRectangleBorder(
-        borderRadius: BorderRadius.vertical(top: Radius.circular(AppTheme.cardRadius)),
+        borderRadius:
+            BorderRadius.vertical(top: Radius.circular(AppTheme.cardRadius)),
       ),
       builder: (context) {
         return Container(
@@ -47,9 +48,12 @@ class _HomeScreenState extends State<HomeScreen> {
             children: [
               Text('Notifications', style: AppTextStyles.headingMedium),
               const SizedBox(height: 24),
-              const Icon(Icons.notifications_off_outlined, color: AppTheme.textMuted, size: 48),
+              const Icon(Icons.notifications_off_outlined,
+                  color: AppTheme.textMuted, size: 48),
               const SizedBox(height: 16),
-              Text('No new alerts', style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary)),
+              Text('No new alerts',
+                  style: AppTextStyles.bodyLarge
+                      .copyWith(color: AppTheme.textSecondary)),
               const SizedBox(height: 32),
             ],
           ),
@@ -63,15 +67,16 @@ class _HomeScreenState extends State<HomeScreen> {
     final txProvider = context.watch<TransactionProvider>();
     final insightProvider = context.watch<InsightProvider>();
     final bool isSyncing = txProvider.isSyncing;
-    
+
     final String userName = ServiceLocator.hiveConfigStore.userName ?? 'User';
     final double income = ServiceLocator.hiveConfigStore.monthlyIncome ?? 0.0;
-    
+
     final double spentThisMonth = txProvider.totalForCurrentMonth;
     final double spentToday = txProvider.totalForToday;
     final double spentThisYear = txProvider.totalForCurrentYear;
 
-    final double incomePercentage = income > 0 ? (spentThisMonth / income).clamp(0.0, 1.0) : 0.0;
+    final double incomePercentage =
+        income > 0 ? (spentThisMonth / income).clamp(0.0, 1.0) : 0.0;
 
     return Scaffold(
       backgroundColor: AppTheme.backgroundColor,
@@ -88,8 +93,12 @@ class _HomeScreenState extends State<HomeScreen> {
                   Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Text('Welcome back,', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
-                      Text(userName, style: AppTextStyles.headingLarge.copyWith(color: AppTheme.textPrimary)),
+                      Text('Welcome back,',
+                          style: AppTextStyles.bodyMedium
+                              .copyWith(color: AppTheme.textSecondary)),
+                      Text(userName,
+                          style: AppTextStyles.headingLarge
+                              .copyWith(color: AppTheme.textPrimary)),
                     ],
                   ),
                   Row(
@@ -110,16 +119,20 @@ class _HomeScreenState extends State<HomeScreen> {
                           : Tooltip(
                               message: 'Sync bank SMS',
                               child: IconButton(
-                                icon: const Icon(Icons.sync, color: AppTheme.textPrimary),
+                                icon: const Icon(Icons.sync,
+                                    color: AppTheme.textPrimary),
                                 onPressed: () => txProvider.syncFromSms(),
                               ),
                             ),
                       IconButton(
-                        icon: const Icon(Icons.chat_bubble_outline, color: AppTheme.textPrimary),
-                        onPressed: () => context.push(AppRouter.settings + '/ai-assistant'),
+                        icon: const Icon(Icons.chat_bubble_outline,
+                            color: AppTheme.textPrimary),
+                        onPressed: () =>
+                            context.push('${AppRouter.settings}/ai-assistant'),
                       ),
                       IconButton(
-                        icon: const Icon(Icons.notifications_none, color: AppTheme.textPrimary),
+                        icon: const Icon(Icons.notifications_none,
+                            color: AppTheme.textPrimary),
                         onPressed: _showNotificationCenter,
                       ),
                     ],
@@ -127,14 +140,12 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 32),
-              
               if (spentThisMonth == 0 && txProvider.all.isEmpty)
                 _buildEmptyState(context, txProvider)
               else
-                _buildStatsArea(spentThisMonth, incomePercentage, spentToday, spentThisYear),
-                
+                _buildStatsArea(spentThisMonth, incomePercentage, spentToday,
+                    spentThisYear),
               const SizedBox(height: 32),
-              
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
@@ -163,22 +174,26 @@ class _HomeScreenState extends State<HomeScreen> {
                 ],
               ),
               const SizedBox(height: 16),
-              
               Expanded(
-                child: (insightProvider.isLoading && insightProvider.insights.isEmpty)
-                    ? const Center(child: CircularProgressIndicator(color: AppTheme.accentAmber))
+                child: (insightProvider.isLoading &&
+                        insightProvider.insights.isEmpty)
+                    ? const Center(
+                        child: CircularProgressIndicator(
+                            color: AppTheme.accentAmber))
                     : insightProvider.insights.isEmpty
                         ? Center(
                             child: Text(
                               'No active insights yet.\nScan SMS or add transactions.',
                               textAlign: TextAlign.center,
-                              style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted),
+                              style: AppTextStyles.bodyMedium
+                                  .copyWith(color: AppTheme.textMuted),
                             ),
                           )
                         : ListView.separated(
                             physics: const BouncingScrollPhysics(),
                             itemCount: insightProvider.insights.length,
-                            separatorBuilder: (context, index) => const SizedBox(height: 12),
+                            separatorBuilder: (context, index) =>
+                                const SizedBox(height: 12),
                             itemBuilder: (context, index) {
                               final insight = insightProvider.insights[index];
                               return _InsightRow(insight: insight);
@@ -192,7 +207,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildEmptyState(BuildContext context, TransactionProvider txProvider) {
+  Widget _buildEmptyState(
+      BuildContext context, TransactionProvider txProvider) {
     return Container(
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
@@ -202,14 +218,16 @@ class _HomeScreenState extends State<HomeScreen> {
       ),
       child: Column(
         children: [
-          const Icon(Icons.account_balance_wallet_outlined, size: 48, color: AppTheme.accentAmber),
+          const Icon(Icons.account_balance_wallet_outlined,
+              size: 48, color: AppTheme.accentAmber),
           const SizedBox(height: 16),
           Text('Welcome to Finora', style: AppTextStyles.headingSmall),
           const SizedBox(height: 8),
           Text(
             'We couldn\'t find any bank SMS on your device yet. Start by adding a transaction or try our sample data.',
             textAlign: TextAlign.center,
-            style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
+            style: AppTextStyles.bodyMedium
+                .copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 24),
           Row(
@@ -249,7 +267,8 @@ class _HomeScreenState extends State<HomeScreen> {
     );
   }
 
-  Widget _buildStatsArea(double spentThisMonth, double incomePercentage, double spentToday, double spentThisYear) {
+  Widget _buildStatsArea(double spentThisMonth, double incomePercentage,
+      double spentToday, double spentThisYear) {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -267,11 +286,14 @@ class _HomeScreenState extends State<HomeScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [
-                Text('SPENT THIS MONTH', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                Text('SPENT THIS MONTH',
+                    style: AppTextStyles.labelSmall
+                        .copyWith(color: AppTheme.textMuted)),
                 const SizedBox(height: 8),
                 Text(
                   CurrencyFormatter.formatAmount(spentThisMonth),
-                  style: AppTextStyles.headingLarge.copyWith(color: AppTheme.accentAmber),
+                  style: AppTextStyles.headingLarge
+                      .copyWith(color: AppTheme.accentAmber),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),
@@ -286,7 +308,8 @@ class _HomeScreenState extends State<HomeScreen> {
                 const SizedBox(height: 8),
                 Text(
                   '${(incomePercentage * 100).toInt()}% used',
-                  style: AppTextStyles.bodySmall.copyWith(color: AppTheme.textSecondary),
+                  style: AppTextStyles.bodySmall
+                      .copyWith(color: AppTheme.textSecondary),
                 ),
               ],
             ),
@@ -310,11 +333,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('TODAY', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                    Text('TODAY',
+                        style: AppTextStyles.labelSmall
+                            .copyWith(color: AppTheme.textMuted)),
                     const SizedBox(height: 4),
                     Text(
                       CurrencyFormatter.formatAmount(spentToday),
-                      style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
+                      style: AppTextStyles.bodyLarge
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -333,11 +359,14 @@ class _HomeScreenState extends State<HomeScreen> {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisAlignment: MainAxisAlignment.center,
                   children: [
-                    Text('YEAR', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                    Text('YEAR',
+                        style: AppTextStyles.labelSmall
+                            .copyWith(color: AppTheme.textMuted)),
                     const SizedBox(height: 4),
                     Text(
                       CurrencyFormatter.formatAmountShort(spentThisYear),
-                      style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
+                      style: AppTextStyles.bodyLarge
+                          .copyWith(fontWeight: FontWeight.w600),
                     ),
                   ],
                 ),
@@ -355,7 +384,8 @@ class _FilterChip extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _FilterChip({required this.label, required this.isSelected, required this.onTap});
+  const _FilterChip(
+      {required this.label, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -364,7 +394,9 @@ class _FilterChip extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
         decoration: BoxDecoration(
-          color: isSelected ? AppTheme.accentAmber.withOpacity(0.1) : Colors.transparent,
+          color: isSelected
+              ? AppTheme.accentAmber.withOpacity(0.1)
+              : Colors.transparent,
           borderRadius: BorderRadius.circular(20),
         ),
         child: Text(
@@ -387,10 +419,10 @@ class _InsightRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final severityColor = _getSeverityColor();
-    
+
     return InkWell(
       onTap: () {
-         showModalBottomSheet(
+        showModalBottomSheet(
           context: context,
           isScrollControlled: true,
           backgroundColor: Colors.transparent,
@@ -419,11 +451,14 @@ class _InsightRow extends StatelessWidget {
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(insight.title, style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600)),
+                  Text(insight.title,
+                      style: AppTextStyles.bodyLarge
+                          .copyWith(fontWeight: FontWeight.w600)),
                   const SizedBox(height: 4),
                   Text(
                     insight.body,
-                    style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
+                    style: AppTextStyles.bodyMedium
+                        .copyWith(color: AppTheme.textSecondary),
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
                   ),
@@ -439,17 +474,23 @@ class _InsightRow extends StatelessWidget {
 
   Color _getSeverityColor() {
     switch (insight.severity) {
-      case InsightSeverity.warning: return AppTheme.dangerRed;
-      case InsightSeverity.positive: return AppTheme.successGreen;
-      case InsightSeverity.neutral: return AppTheme.accentAmber;
+      case InsightSeverity.warning:
+        return AppTheme.dangerRed;
+      case InsightSeverity.positive:
+        return AppTheme.successGreen;
+      case InsightSeverity.neutral:
+        return AppTheme.accentAmber;
     }
   }
 
   IconData _getSeverityIcon() {
     switch (insight.severity) {
-      case InsightSeverity.warning: return Icons.warning_amber_rounded;
-      case InsightSeverity.positive: return Icons.trending_up;
-      case InsightSeverity.neutral: return Icons.info_outline;
+      case InsightSeverity.warning:
+        return Icons.warning_amber_rounded;
+      case InsightSeverity.positive:
+        return Icons.trending_up;
+      case InsightSeverity.neutral:
+        return Icons.info_outline;
     }
   }
 }

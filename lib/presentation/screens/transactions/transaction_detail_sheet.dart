@@ -13,7 +13,8 @@ class TransactionDetailSheet extends StatefulWidget {
   final Transaction transaction;
   final Category category;
 
-  const TransactionDetailSheet({super.key, required this.transaction, required this.category});
+  const TransactionDetailSheet(
+      {super.key, required this.transaction, required this.category});
 
   @override
   State<TransactionDetailSheet> createState() => _TransactionDetailSheetState();
@@ -47,7 +48,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
       context: context,
       builder: (_) => const ConfirmationDialog(
         title: 'Delete Transaction',
-        body: 'Are you sure you want to delete this transaction? This action cannot be undone.',
+        body:
+            'Are you sure you want to delete this transaction? This action cannot be undone.',
         confirmLabel: 'Delete',
         isDestructive: true,
       ),
@@ -64,7 +66,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     showModalBottomSheet(
       context: context,
       backgroundColor: AppTheme.elevatedSurfaceColor,
-      shape: const RoundedRectangleBorder(borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
+      shape: const RoundedRectangleBorder(
+          borderRadius: BorderRadius.vertical(top: Radius.circular(24))),
       builder: (ctx) {
         return Padding(
           padding: const EdgeInsets.all(24.0),
@@ -73,9 +76,13 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
             children: [
               Text('Select Category', style: AppTextStyles.headingMedium),
               const SizedBox(height: 24),
-              const Icon(Icons.grid_view, size: 48, color: AppTheme.accentAmber), // Placeholder for category grid
+              const Icon(Icons.grid_view,
+                  size: 48,
+                  color: AppTheme.accentAmber), // Placeholder for category grid
               const SizedBox(height: 16),
-              Text('Pretend this is a grid of categories...', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
+              Text('Pretend this is a grid of categories...',
+                  style: AppTextStyles.bodyMedium
+                      .copyWith(color: AppTheme.textMuted)),
               const SizedBox(height: 32),
             ],
           ),
@@ -105,7 +112,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
             ),
           ),
           const SizedBox(height: 24),
-          
+
           Center(
             child: Text(
               widget.transaction.merchantName,
@@ -116,22 +123,31 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
           const SizedBox(height: 8),
           Center(
             child: Text(
-              CurrencyFormatter.formatAmount(widget.transaction.effectiveAmount),
-              style: AppTextStyles.displayLarge.copyWith(color: AppTheme.accentAmber),
+              CurrencyFormatter.formatAmount(
+                  widget.transaction.effectiveAmount),
+              style: AppTextStyles.displayLarge
+                  .copyWith(color: AppTheme.accentAmber),
             ),
           ),
           const SizedBox(height: 32),
-          
+
           // Data Rows
-          _buildDataRow('Date & Time', DateFormatter.formatDateTimeStr(widget.transaction.dateTime)),
+          _buildDataRow('Date & Time',
+              DateFormatter.formatDateTimeStr(widget.transaction.dateTime)),
           const SizedBox(height: 16),
-          _buildDataRow('Source', widget.transaction.source == TransactionSource.manual ? 'Manual Entry' : 'Bank SMS'),
+          _buildDataRow(
+              'Source',
+              widget.transaction.source == TransactionSource.manual
+                  ? 'Manual Entry'
+                  : 'Bank SMS'),
           const SizedBox(height: 16),
           _buildCategoryRow(),
           const SizedBox(height: 16),
-          
+
           if (widget.transaction.rawSms != null) ...[
-            Text('Original SMS', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+            Text('Original SMS',
+                style: AppTextStyles.labelSmall
+                    .copyWith(color: AppTheme.textMuted)),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: () {
@@ -146,27 +162,31 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                   borderRadius: BorderRadius.circular(AppTheme.cardRadius),
                   border: Border.all(color: AppTheme.borderColor),
                 ),
-                child: _smsRevealed 
-                  ? Text(
-                      widget.transaction.rawSms!,
-                      style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary, height: 1.4),
-                    )
-                  : Column(
-                      mainAxisAlignment: MainAxisAlignment.center,
-                      children: [
-                        const Icon(Icons.lock_outline, color: AppTheme.textMuted),
-                        const SizedBox(height: 8),
-                        Text('Tap to unlock SMS', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
-                      ],
-                    ),
+                child: _smsRevealed
+                    ? Text(
+                        widget.transaction.rawSms!,
+                        style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppTheme.textSecondary, height: 1.4),
+                      )
+                    : Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          const Icon(Icons.lock_outline,
+                              color: AppTheme.textMuted),
+                          const SizedBox(height: 8),
+                          Text('Tap to unlock SMS',
+                              style: AppTextStyles.bodyMedium
+                                  .copyWith(color: AppTheme.textMuted)),
+                        ],
+                      ),
               ),
             ),
             const SizedBox(height: 24),
           ],
-          
-          Divider(color: AppTheme.borderColor),
+
+          const Divider(color: AppTheme.borderColor),
           const SizedBox(height: 12),
-          
+
           // Mark as split toggle row
           Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -174,7 +194,7 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
               Text('Mark as split', style: AppTextStyles.bodyLarge),
               Switch(
                 value: _isSplit,
-                activeColor: AppTheme.accentAmber,
+                activeThumbColor: AppTheme.accentAmber,
                 onChanged: (val) {
                   setState(() => _isSplit = val);
                 },
@@ -191,35 +211,42 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                   child: TextField(
                     controller: _shareController,
                     keyboardType: TextInputType.number,
-                    style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.accentAmber),
+                    style: AppTextStyles.bodyLarge
+                        .copyWith(color: AppTheme.accentAmber),
                     decoration: const InputDecoration(
                       isDense: true,
                       contentPadding: EdgeInsets.symmetric(vertical: 4),
-                      enabledBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.borderColor)),
-                      focusedBorder: UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.accentAmber)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.borderColor)),
+                      focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.accentAmber)),
                     ),
                   ),
                 ),
               ],
             ),
           ],
-          
+
           const SizedBox(height: 24),
-          
+
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
               onPressed: _recategorise,
               style: OutlinedButton.styleFrom(
                 side: const BorderSide(color: AppTheme.borderColor),
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
-              child: const Text('Recategorise', style: TextStyle(color: AppTheme.textPrimary, fontWeight: FontWeight.w600)),
+              child: const Text('Recategorise',
+                  style: TextStyle(
+                      color: AppTheme.textPrimary,
+                      fontWeight: FontWeight.w600)),
             ),
           ),
           const SizedBox(height: 12),
-          
+
           SizedBox(
             width: double.infinity,
             child: OutlinedButton(
@@ -227,29 +254,39 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
                 setState(() => _isReimbursement = !_isReimbursement);
               },
               style: OutlinedButton.styleFrom(
-                side: BorderSide(color: _isReimbursement ? AppTheme.successGreen : AppTheme.borderColor),
-                backgroundColor: _isReimbursement ? AppTheme.successGreen.withOpacity(0.1) : Colors.transparent,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                side: BorderSide(
+                    color: _isReimbursement
+                        ? AppTheme.successGreen
+                        : AppTheme.borderColor),
+                backgroundColor: _isReimbursement
+                    ? AppTheme.successGreen.withOpacity(0.1)
+                    : Colors.transparent,
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               child: Text(
-                _isReimbursement ? 'Flagged as Reimbursement' : 'Flag as reimbursement',
+                _isReimbursement
+                    ? 'Flagged as Reimbursement'
+                    : 'Flag as reimbursement',
                 style: TextStyle(
-                  color: _isReimbursement ? AppTheme.successGreen : AppTheme.textPrimary, 
-                  fontWeight: FontWeight.w600
-                ),
+                    color: _isReimbursement
+                        ? AppTheme.successGreen
+                        : AppTheme.textPrimary,
+                    fontWeight: FontWeight.w600),
               ),
             ),
           ),
-          
+
           const SizedBox(height: 24),
-          
+
           Center(
             child: TextButton(
               onPressed: _confirmDelete,
               child: Text(
                 'Delete Transaction',
-                style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.dangerRed, fontWeight: FontWeight.w600),
+                style: AppTextStyles.bodyLarge.copyWith(
+                    color: AppTheme.dangerRed, fontWeight: FontWeight.w600),
               ),
             ),
           ),
@@ -263,8 +300,12 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text(label, style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
-        Text(value, style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textPrimary)),
+        Text(label,
+            style:
+                AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
+        Text(value,
+            style:
+                AppTextStyles.bodyMedium.copyWith(color: AppTheme.textPrimary)),
       ],
     );
   }
@@ -273,7 +314,9 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
     return Row(
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
       children: [
-        Text('Category', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
+        Text('Category',
+            style:
+                AppTextStyles.bodyMedium.copyWith(color: AppTheme.textMuted)),
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(
@@ -282,7 +325,8 @@ class _TransactionDetailSheetState extends State<TransactionDetailSheet> {
           ),
           child: Text(
             widget.category.name.toUpperCase(),
-            style: AppTextStyles.labelSmall.copyWith(color: widget.category.color, fontWeight: FontWeight.bold),
+            style: AppTextStyles.labelSmall.copyWith(
+                color: widget.category.color, fontWeight: FontWeight.bold),
           ),
         ),
       ],

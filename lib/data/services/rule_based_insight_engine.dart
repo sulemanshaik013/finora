@@ -53,6 +53,7 @@ class RuleBasedInsightEngine implements InsightEngine {
               return 2;
           }
         }
+
         return priority(a.severity).compareTo(priority(b.severity));
       });
 
@@ -66,17 +67,22 @@ class RuleBasedInsightEngine implements InsightEngine {
   Insight? _ruleCategorySpike(List<Transaction> txns) {
     final now = DateTime.now();
     final startOfCurrentWeek = now.startOfWeek;
-    final startOfPriorWeek = startOfCurrentWeek.subtract(const Duration(days: 7));
+    final startOfPriorWeek =
+        startOfCurrentWeek.subtract(const Duration(days: 7));
 
     final currentWeekSpend = <int, double>{};
     final priorWeekSpend = <int, double>{};
 
     for (final t in txns) {
-      if (t.dateTime.isAfter(startOfCurrentWeek) || t.dateTime.isAtSameMomentAs(startOfCurrentWeek)) {
-        currentWeekSpend[t.categoryId] = (currentWeekSpend[t.categoryId] ?? 0) + t.effectiveAmount;
-      } else if ((t.dateTime.isAfter(startOfPriorWeek) || t.dateTime.isAtSameMomentAs(startOfPriorWeek)) &&
+      if (t.dateTime.isAfter(startOfCurrentWeek) ||
+          t.dateTime.isAtSameMomentAs(startOfCurrentWeek)) {
+        currentWeekSpend[t.categoryId] =
+            (currentWeekSpend[t.categoryId] ?? 0) + t.effectiveAmount;
+      } else if ((t.dateTime.isAfter(startOfPriorWeek) ||
+              t.dateTime.isAtSameMomentAs(startOfPriorWeek)) &&
           t.dateTime.isBefore(startOfCurrentWeek)) {
-        priorWeekSpend[t.categoryId] = (priorWeekSpend[t.categoryId] ?? 0) + t.effectiveAmount;
+        priorWeekSpend[t.categoryId] =
+            (priorWeekSpend[t.categoryId] ?? 0) + t.effectiveAmount;
       }
     }
 
@@ -93,9 +99,10 @@ class RuleBasedInsightEngine implements InsightEngine {
           maxSpikePercentage = spike;
           maxSpikeCategoryId = categoryId;
         }
-      } else if (current > 500) { // arbitrary threshold if no prior spend
-        final spike = 100.0;
-         if (spike > 25 && spike > maxSpikePercentage) {
+      } else if (current > 500) {
+        // arbitrary threshold if no prior spend
+        const spike = 100.0;
+        if (spike > 25 && spike > maxSpikePercentage) {
           maxSpikePercentage = spike;
           maxSpikeCategoryId = categoryId;
         }
@@ -108,7 +115,8 @@ class RuleBasedInsightEngine implements InsightEngine {
         id: UuidGenerator.generate(),
         type: InsightType.categorySpike,
         title: 'Spending Spike',
-        body: 'Your $categoryName spend is up ${maxSpikePercentage.round()}% this week.',
+        body:
+            'Your $categoryName spend is up ${maxSpikePercentage.round()}% this week.',
         severity: InsightSeverity.warning,
         generatedAt: DateTime.now(),
         relatedCategoryId: maxSpikeCategoryId,
@@ -120,7 +128,10 @@ class RuleBasedInsightEngine implements InsightEngine {
 
   Insight? _ruleTopMerchant(List<Transaction> txns) {
     final now = DateTime.now();
-    final currentMonthTxns = txns.where((t) => t.dateTime.month == now.month && t.dateTime.year == now.year).toList();
+    final currentMonthTxns = txns
+        .where(
+            (t) => t.dateTime.month == now.month && t.dateTime.year == now.year)
+        .toList();
 
     if (currentMonthTxns.isEmpty) return null;
 
@@ -128,7 +139,8 @@ class RuleBasedInsightEngine implements InsightEngine {
     double totalMonthSpend = 0;
 
     for (final t in currentMonthTxns) {
-      spendByMerchant[t.merchantName] = (spendByMerchant[t.merchantName] ?? 0) + t.effectiveAmount;
+      spendByMerchant[t.merchantName] =
+          (spendByMerchant[t.merchantName] ?? 0) + t.effectiveAmount;
       totalMonthSpend += t.effectiveAmount;
     }
 
@@ -145,12 +157,14 @@ class RuleBasedInsightEngine implements InsightEngine {
     }
 
     if (topMerchant != null && (maxMerchantSpend / totalMonthSpend) > 0.15) {
-      final formattedAmount = CurrencyFormatter.formatAmountShort(maxMerchantSpend);
+      final formattedAmount =
+          CurrencyFormatter.formatAmountShort(maxMerchantSpend);
       return Insight(
         id: UuidGenerator.generate(),
         type: InsightType.topMerchant,
         title: 'Top Merchant',
-        body: '$topMerchant is your top expense this month at $formattedAmount.',
+        body:
+            '$topMerchant is your top expense this month at $formattedAmount.',
         severity: InsightSeverity.neutral,
         generatedAt: DateTime.now(),
       );
@@ -161,7 +175,9 @@ class RuleBasedInsightEngine implements InsightEngine {
 
   Insight? _ruleSubscriptionTotal(List<Transaction> txns) {
     final cutoffDate = DateTime.now().subtract(const Duration(days: 35));
-    final subTxns = txns.where((t) => t.categoryId == 5 && t.dateTime.isAfter(cutoffDate)).toList();
+    final subTxns = txns
+        .where((t) => t.categoryId == 5 && t.dateTime.isAfter(cutoffDate))
+        .toList();
 
     // Sort to keep newest first
     subTxns.sort((a, b) => b.dateTime.compareTo(a.dateTime));
@@ -174,13 +190,16 @@ class RuleBasedInsightEngine implements InsightEngine {
     }
 
     if (deduplicated.length >= 2) {
-      final totalSubsAmount = deduplicated.values.fold<double>(0, (sum, t) => sum + t.effectiveAmount);
-      final formattedAmount = CurrencyFormatter.formatAmountShort(totalSubsAmount);
+      final totalSubsAmount = deduplicated.values
+          .fold<double>(0, (sum, t) => sum + t.effectiveAmount);
+      final formattedAmount =
+          CurrencyFormatter.formatAmountShort(totalSubsAmount);
       return Insight(
         id: UuidGenerator.generate(),
         type: InsightType.subscriptionTotal,
         title: 'Active Subscriptions',
-        body: 'You have ${deduplicated.length} active subscriptions totaling $formattedAmount/month.',
+        body:
+            'You have ${deduplicated.length} active subscriptions totaling $formattedAmount/month.',
         severity: InsightSeverity.neutral,
         generatedAt: DateTime.now(),
         relatedCategoryId: 5,
@@ -192,7 +211,10 @@ class RuleBasedInsightEngine implements InsightEngine {
 
   Insight? _ruleWeekendVsWeekday(List<Transaction> txns) {
     final now = DateTime.now();
-    final currentMonthTxns = txns.where((t) => t.dateTime.month == now.month && t.dateTime.year == now.year).toList();
+    final currentMonthTxns = txns
+        .where(
+            (t) => t.dateTime.month == now.month && t.dateTime.year == now.year)
+        .toList();
 
     if (currentMonthTxns.isEmpty) return null;
 
@@ -200,7 +222,8 @@ class RuleBasedInsightEngine implements InsightEngine {
     double weekdaySpend = 0;
 
     for (final t in currentMonthTxns) {
-      if (t.dateTime.weekday == DateTime.saturday || t.dateTime.weekday == DateTime.sunday) {
+      if (t.dateTime.weekday == DateTime.saturday ||
+          t.dateTime.weekday == DateTime.sunday) {
         weekendSpend += t.effectiveAmount;
       } else {
         weekdaySpend += t.effectiveAmount;
@@ -225,7 +248,8 @@ class RuleBasedInsightEngine implements InsightEngine {
     final avgWeekday = weekdaySpend / weekdayDaysPassed;
 
     if (avgWeekday > 0 && avgWeekend > avgWeekday * 1.4) {
-      final diffPercent = (((avgWeekend - avgWeekday) / avgWeekday) * 100).round();
+      final diffPercent =
+          (((avgWeekend - avgWeekday) / avgWeekday) * 100).round();
       return Insight(
         id: UuidGenerator.generate(),
         type: InsightType.weekendVsWeekday,
@@ -242,11 +266,12 @@ class RuleBasedInsightEngine implements InsightEngine {
   Insight? _ruleSavingsRate(List<Transaction> txns, double income) {
     final now = DateTime.now();
     final currentMonthSpend = txns
-        .where((t) => t.dateTime.month == now.month && t.dateTime.year == now.year)
+        .where(
+            (t) => t.dateTime.month == now.month && t.dateTime.year == now.year)
         .fold<double>(0, (sum, t) => sum + t.effectiveAmount);
 
     final savingsRate = ((income - currentMonthSpend) / income * 100);
-    
+
     InsightSeverity severity = InsightSeverity.neutral;
     if (savingsRate >= 20) {
       severity = InsightSeverity.positive;
@@ -299,7 +324,10 @@ class RuleBasedInsightEngine implements InsightEngine {
 
   Insight? _ruleLateNightSpend(List<Transaction> txns) {
     final now = DateTime.now();
-    final currentMonthTxns = txns.where((t) => t.dateTime.month == now.month && t.dateTime.year == now.year).toList();
+    final currentMonthTxns = txns
+        .where(
+            (t) => t.dateTime.month == now.month && t.dateTime.year == now.year)
+        .toList();
 
     if (currentMonthTxns.isEmpty) return null;
 
@@ -311,7 +339,7 @@ class RuleBasedInsightEngine implements InsightEngine {
     }
 
     final percentage = (lateNightCount / currentMonthTxns.length) * 100;
-    
+
     if (percentage > 10) {
       return Insight(
         id: UuidGenerator.generate(),
@@ -331,19 +359,26 @@ class RuleBasedInsightEngine implements InsightEngine {
 
     final now = DateTime.now();
     final thirtyDaysAgo = now.subtract(const Duration(days: 30));
-    final recentTxns = txns.where((t) => t.dateTime.isAfter(thirtyDaysAgo)).toList();
+    final recentTxns =
+        txns.where((t) => t.dateTime.isAfter(thirtyDaysAgo)).toList();
 
     if (recentTxns.isEmpty) return null;
 
-    final daysWithSpend = recentTxns.map((t) => DateTime(t.dateTime.year, t.dateTime.month, t.dateTime.day)).toSet().length;
-    final averagePerDay = recentTxns.length / (daysWithSpend > 0 ? daysWithSpend : 1);
+    final daysWithSpend = recentTxns
+        .map((t) => DateTime(t.dateTime.year, t.dateTime.month, t.dateTime.day))
+        .toSet()
+        .length;
+    final averagePerDay =
+        recentTxns.length / (daysWithSpend > 0 ? daysWithSpend : 1);
 
     if (averagePerDay > 3) {
       return Insight(
         id: UuidGenerator.generate(),
-        type: InsightType.topMerchant, // Using topMerchant as proxy or adding new type if needed
+        type: InsightType
+            .topMerchant, // Using topMerchant as proxy or adding new type if needed
         title: 'High Frequency',
-        body: 'You make ${averagePerDay.toStringAsFixed(1)} transactions per day on average. Frequent small spends add up!',
+        body:
+            'You make ${averagePerDay.toStringAsFixed(1)} transactions per day on average. Frequent small spends add up!',
         severity: InsightSeverity.neutral,
         generatedAt: DateTime.now(),
       );
@@ -354,7 +389,8 @@ class RuleBasedInsightEngine implements InsightEngine {
   Insight? _ruleFixedVsVariable(List<Transaction> txns) {
     if (txns.length < 5) return null;
 
-    final totalSpend = txns.fold<double>(0, (sum, t) => sum + t.effectiveAmount);
+    final totalSpend =
+        txns.fold<double>(0, (sum, t) => sum + t.effectiveAmount);
     if (totalSpend == 0) return null;
 
     // Fixed categories: Rent (3), Subscriptions (5), Utilities (if exists, but using Rent/Subs for now)
@@ -369,7 +405,8 @@ class RuleBasedInsightEngine implements InsightEngine {
         id: UuidGenerator.generate(),
         type: InsightType.categorySpike,
         title: 'Fixed Costs Heavy',
-        body: '${(fixedRatio * 100).round()}% of your spending is on fixed commitments like Rent and Subscriptions.',
+        body:
+            '${(fixedRatio * 100).round()}% of your spending is on fixed commitments like Rent and Subscriptions.',
         severity: InsightSeverity.neutral,
         generatedAt: DateTime.now(),
       );
@@ -378,7 +415,8 @@ class RuleBasedInsightEngine implements InsightEngine {
         id: UuidGenerator.generate(),
         type: InsightType.savingsRate,
         title: 'High Variable Spend',
-        body: 'Over 80% of your spending is variable. This is a great area to find potential savings!',
+        body:
+            'Over 80% of your spending is variable. This is a great area to find potential savings!',
         severity: InsightSeverity.positive,
         generatedAt: DateTime.now(),
       );
@@ -388,7 +426,9 @@ class RuleBasedInsightEngine implements InsightEngine {
   }
 
   String _getCategoryName(int categoryId) {
-    final match = CategoryConstants.seedCategories.where((c) => c.id == categoryId).firstOrNull;
+    final match = CategoryConstants.seedCategories
+        .where((c) => c.id == categoryId)
+        .firstOrNull;
     return match?.name ?? 'Other';
   }
 }

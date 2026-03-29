@@ -22,7 +22,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
   final _merchantController = TextEditingController();
   final _amountController = TextEditingController();
   final _noteController = TextEditingController();
-  
+
   DateTime _selectedDate = DateTime.now();
   int _selectedCategoryId = 8; // Default to 'Other'
   List<Category> _categories = [];
@@ -94,13 +94,14 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
 
     if (merchant.isEmpty || amount <= 0) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Please enter merchant and a valid amount')),
+        const SnackBar(
+            content: Text('Please enter merchant and a valid amount')),
       );
       return;
     }
 
     final provider = context.read<TransactionProvider>();
-    
+
     if (widget.initialTransaction != null) {
       // Update existing
       final updatedTx = widget.initialTransaction!.copyWith(
@@ -156,7 +157,7 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
-            
+
             // Header
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
@@ -164,18 +165,25 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                 children: [
                   TextButton(
                     onPressed: () => Navigator.pop(context),
-                    child: Text('Cancel', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary)),
+                    child: Text('Cancel',
+                        style: AppTextStyles.bodyMedium
+                            .copyWith(color: AppTheme.textSecondary)),
                   ),
                   Expanded(
                     child: Text(
-                      widget.initialTransaction == null ? 'New Transaction' : 'Edit Entry',
+                      widget.initialTransaction == null
+                          ? 'New Transaction'
+                          : 'Edit Entry',
                       style: AppTextStyles.headingSmall,
                       textAlign: TextAlign.center,
                     ),
                   ),
                   TextButton(
                     onPressed: _onSave,
-                    child: Text('Save', style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.accentAmber, fontWeight: FontWeight.bold)),
+                    child: Text('Save',
+                        style: AppTextStyles.bodyMedium.copyWith(
+                            color: AppTheme.accentAmber,
+                            fontWeight: FontWeight.bold)),
                   ),
                 ],
               ),
@@ -190,15 +198,20 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   Center(
                     child: Column(
                       children: [
-                        Text('AMOUNT', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                        Text('AMOUNT',
+                            style: AppTextStyles.labelSmall
+                                .copyWith(color: AppTheme.textMuted)),
                         const SizedBox(height: 8),
                         ConstrainedBox(
-                          constraints: const BoxConstraints(minWidth: 100, maxWidth: 300),
+                          constraints: const BoxConstraints(
+                              minWidth: 100, maxWidth: 300),
                           child: TextField(
                             controller: _amountController,
-                            keyboardType: const TextInputType.numberWithOptions(decimal: true),
+                            keyboardType: const TextInputType.numberWithOptions(
+                                decimal: true),
                             textAlign: TextAlign.center,
-                            style: AppTextStyles.displayLarge.copyWith(fontSize: 48, color: AppTheme.accentAmber),
+                            style: AppTextStyles.displayLarge.copyWith(
+                                fontSize: 48, color: AppTheme.accentAmber),
                             decoration: const InputDecoration(
                               prefixText: '₹ ',
                               border: InputBorder.none,
@@ -206,7 +219,8 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                               hintStyle: TextStyle(color: AppTheme.textMuted),
                             ),
                             inputFormatters: [
-                              FilteringTextInputFormatter.allow(RegExp(r'^\d+\.?\d{0,2}')),
+                              FilteringTextInputFormatter.allow(
+                                  RegExp(r'^\d+\.?\d{0,2}')),
                             ],
                             autofocus: widget.initialTransaction == null,
                           ),
@@ -218,15 +232,19 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   const SizedBox(height: 32),
 
                   // Merchant Field
-                  Text('MERCHANT / PAYEE', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                  Text('MERCHANT / PAYEE',
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppTheme.textMuted)),
                   TextField(
                     controller: _merchantController,
                     style: AppTextStyles.bodyLarge,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       hintText: 'e.g. Starbucks, Zomato',
                       hintStyle: TextStyle(color: AppTheme.textMuted),
-                      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.borderColor)),
-                      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.accentAmber)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.borderColor)),
+                      focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.accentAmber)),
                     ),
                     textCapitalization: TextCapitalization.words,
                   ),
@@ -234,56 +252,74 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   const SizedBox(height: 24),
 
                   // Category Selector
-                  Text('CATEGORY', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                  Text('CATEGORY',
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppTheme.textMuted)),
                   const SizedBox(height: 12),
-                  _isLoadingCategories 
-                    ? const CircularProgressIndicator()
-                    : SingleChildScrollView(
-                        scrollDirection: Axis.horizontal,
-                        child: Row(
-                          children: _categories.map((cat) {
-                            final isSelected = _selectedCategoryId == cat.id;
-                            return Padding(
-                              padding: const EdgeInsets.only(right: 12.0),
-                              child: ChoiceChip(
-                                label: Text(cat.name),
-                                selected: isSelected,
-                                onSelected: (selected) {
-                                  if (selected) setState(() => _selectedCategoryId = cat.id);
-                                },
-                                selectedColor: cat.color.withOpacity(0.2),
-                                backgroundColor: AppTheme.elevatedSurfaceColor,
-                                labelStyle: AppTextStyles.labelSmall.copyWith(
-                                  color: isSelected ? cat.color : AppTheme.textSecondary,
-                                  fontWeight: isSelected ? FontWeight.bold : FontWeight.normal,
+                  _isLoadingCategories
+                      ? const CircularProgressIndicator()
+                      : SingleChildScrollView(
+                          scrollDirection: Axis.horizontal,
+                          child: Row(
+                            children: _categories.map((cat) {
+                              final isSelected = _selectedCategoryId == cat.id;
+                              return Padding(
+                                padding: const EdgeInsets.only(right: 12.0),
+                                child: ChoiceChip(
+                                  label: Text(cat.name),
+                                  selected: isSelected,
+                                  onSelected: (selected) {
+                                    if (selected)
+                                      setState(
+                                          () => _selectedCategoryId = cat.id);
+                                  },
+                                  selectedColor: cat.color.withOpacity(0.2),
+                                  backgroundColor:
+                                      AppTheme.elevatedSurfaceColor,
+                                  labelStyle: AppTextStyles.labelSmall.copyWith(
+                                    color: isSelected
+                                        ? cat.color
+                                        : AppTheme.textSecondary,
+                                    fontWeight: isSelected
+                                        ? FontWeight.bold
+                                        : FontWeight.normal,
+                                  ),
+                                  avatar: Icon(
+                                    IconData(cat.iconCodepoint,
+                                        fontFamily: 'MaterialIcons'),
+                                    color: isSelected
+                                        ? cat.color
+                                        : AppTheme.textMuted,
+                                    size: 16,
+                                  ),
+                                  shape: RoundedRectangleBorder(
+                                    borderRadius: BorderRadius.circular(12),
+                                    side: BorderSide(
+                                        color: isSelected
+                                            ? cat.color.withOpacity(0.5)
+                                            : AppTheme.borderColor),
+                                  ),
+                                  showCheckmark: false,
                                 ),
-                                avatar: Icon(
-                                  IconData(cat.iconCodepoint, fontFamily: 'MaterialIcons'),
-                                  color: isSelected ? cat.color : AppTheme.textMuted,
-                                  size: 16,
-                                ),
-                                shape: RoundedRectangleBorder(
-                                  borderRadius: BorderRadius.circular(12),
-                                  side: BorderSide(color: isSelected ? cat.color.withOpacity(0.5) : AppTheme.borderColor),
-                                ),
-                                showCheckmark: false,
-                              ),
-                            );
-                          }).toList(),
+                              );
+                            }).toList(),
+                          ),
                         ),
-                      ),
 
                   const SizedBox(height: 24),
 
                   // Date Picker
-                  Text('DATE', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                  Text('DATE',
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppTheme.textMuted)),
                   InkWell(
                     onTap: _selectDate,
                     child: Padding(
                       padding: const EdgeInsets.symmetric(vertical: 12.0),
                       child: Row(
                         children: [
-                          const Icon(Icons.calendar_today, size: 18, color: AppTheme.textMuted),
+                          const Icon(Icons.calendar_today,
+                              size: 18, color: AppTheme.textMuted),
                           const SizedBox(width: 12),
                           Text(
                             DateFormat('EEEE, MMMM d, y').format(_selectedDate),
@@ -297,15 +333,19 @@ class _AddTransactionSheetState extends State<AddTransactionSheet> {
                   const SizedBox(height: 24),
 
                   // Note Field
-                  Text('NOTE (OPTIONAL)', style: AppTextStyles.labelSmall.copyWith(color: AppTheme.textMuted)),
+                  Text('NOTE (OPTIONAL)',
+                      style: AppTextStyles.labelSmall
+                          .copyWith(color: AppTheme.textMuted)),
                   TextField(
                     controller: _noteController,
                     style: AppTextStyles.bodyMedium,
-                    decoration: InputDecoration(
+                    decoration: const InputDecoration(
                       hintText: 'Add context...',
                       hintStyle: TextStyle(color: AppTheme.textMuted),
-                      enabledBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.borderColor)),
-                      focusedBorder: const UnderlineInputBorder(borderSide: BorderSide(color: AppTheme.accentAmber)),
+                      enabledBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.borderColor)),
+                      focusedBorder: UnderlineInputBorder(
+                          borderSide: BorderSide(color: AppTheme.accentAmber)),
                     ),
                     maxLines: null,
                   ),
