@@ -75,13 +75,10 @@ class _PrivacyDashboardScreenState extends State<PrivacyDashboardScreen> {
                   _sectionLabel('Data stored on this device'),
                   _statusBlock(
                     icon: Icons.lock_outline,
-                    iconColor: AppTheme.successGreen,
-                    title: 'OS-encrypted storage',
+                    iconColor: AppTheme.accentAmber,
+                    title: 'Storage encryption',
                     subtitle:
-                        'Protected by Android/iOS device encryption. AES-256 upgrade ready.',
-                    // title: 'AES-256 encrypted database',
-                    // subtitle:
-                    //     'All transactions encrypted with your device keystore',
+                        'OS-level encryption active. AES-256 app-layer encryption activating in next update.',
                     status: true,
                   ),
                   _statusBlock(

@@ -2,6 +2,7 @@ import 'package:isar/isar.dart';
 import '../../domain/models/transaction.dart';
 import '../../domain/repositories/transaction_repository.dart';
 import '../../core/utils/uuid_generator.dart';
+import '../../service_locator.dart';
 
 class IsarTransactionRepository implements TransactionRepository {
   final Isar _isar;
@@ -10,7 +11,8 @@ class IsarTransactionRepository implements TransactionRepository {
 
   @override
   Future<List<Transaction>> getAll() async {
-    return _isar.transactions.where().sortByDateTimeDesc().findAll();
+    final raw = await _isar.transactions.where().sortByDateTimeDesc().findAll();
+    return _decryptAll(raw);
   }
 
   @override
@@ -19,7 +21,8 @@ class IsarTransactionRepository implements TransactionRepository {
         .filter()
         .dateTimeBetween(from, to)
         .sortByDateTimeDesc()
-        .findAll();
+        .findAll()
+        .then(_decryptAll);
   }
 
   @override
@@ -28,7 +31,8 @@ class IsarTransactionRepository implements TransactionRepository {
         .filter()
         .categoryIdEqualTo(categoryId)
         .sortByDateTimeDesc()
-        .findAll();
+        .findAll()
+        .then(_decryptAll);
   }
 
   @override
@@ -37,13 +41,14 @@ class IsarTransactionRepository implements TransactionRepository {
         .filter()
         .isConfirmedEqualTo(false)
         .sortByDateTimeDesc()
-        .findAll();
+        .findAll()
+        .then(_decryptAll);
   }
 
   @override
   Future<void> save(Transaction t) async {
     final uuid = t.uuid.isEmpty ? UuidGenerator.generate() : t.uuid;
-    
+
     // Create new instance with generated UUID if necessary
     final transactionToSave = Transaction(
       uuid: uuid,
@@ -62,12 +67,13 @@ class IsarTransactionRepository implements TransactionRepository {
       bankName: t.bankName,
     );
 
-    await _isar.writeTxn(() => _isar.transactions.put(transactionToSave));
+    await _isar
+        .writeTxn(() => _isar.transactions.put(_encrypt(transactionToSave)));
   }
 
   @override
   Future<void> update(Transaction t) async {
-    await _isar.writeTxn(() => _isar.transactions.put(t));
+    await _isar.writeTxn(() => _isar.transactions.put(_encrypt(t)));
   }
 
   @override
@@ -81,16 +87,22 @@ class IsarTransactionRepository implements TransactionRepository {
   }
 
   @override
-  Future<void> clearAccountData(String accountId, {required bool deleteTransactions}) async {
-    final matches = await _isar.transactions.filter().accountIdEqualTo(accountId).findAll();
-    
+  Future<void> clearAccountData(String accountId,
+      {required bool deleteTransactions}) async {
+    final matches = await _isar.transactions
+        .filter()
+        .accountIdEqualTo(accountId)
+        .findAll()
+        .then(_decryptAll);
+
     await _isar.writeTxn(() async {
       if (deleteTransactions) {
         final ids = matches.map((t) => t.id).toList();
         await _isar.transactions.deleteAll(ids);
       } else {
         // Unlink transactions
-        final unlinked = matches.map((t) => t.copyWith(accountId: null)).toList();
+        final unlinked =
+            matches.map((t) => t.copyWith(accountId: null)).toList();
         await _isar.transactions.putAll(unlinked);
       }
     });
@@ -103,4 +115,26 @@ class IsarTransactionRepository implements TransactionRepository {
 
   @override
   String generateUuid() => UuidGenerator.generate();
+
+// Helper methods to add to the class:
+  Transaction _encrypt(Transaction t) {
+    final enc = ServiceLocator.encryptionService;
+    return t.copyWith(
+      merchantName: enc.encrypt(t.merchantName) ?? t.merchantName,
+      note: enc.encrypt(t.note),
+      rawSms: enc.encrypt(t.rawSms),
+    );
+  }
+
+  Transaction _decrypt(Transaction t) {
+    final enc = ServiceLocator.encryptionService;
+    return t.copyWith(
+      merchantName: enc.decrypt(t.merchantName) ?? t.merchantName,
+      note: enc.decrypt(t.note),
+      rawSms: enc.decrypt(t.rawSms),
+    );
+  }
+
+  List<Transaction> _decryptAll(List<Transaction> list) =>
+      list.map(_decrypt).toList();
 }

@@ -28,6 +28,9 @@ dependencies:
   equatable: ^2.0.5
   flutter_svg: ^2.0.10
   crypto: ^3.0.3
+  tflite_flutter: ^0.10.4      # TFLite runtime (no NDK required in 0.10+)
+  tflite_flutter_helper: ^0.3.1 # Tensor helpers
+
 
 dev_dependencies:
   flutter_test:
@@ -41,6 +44,10 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/
+    - assets/models/sms_classifier.tflite
+    - assets/models/model_version.json   # version manifest
+    - assets/models/vocab.txt             # subword vocabulary
+
 
 flutter_launcher_icons:
   android: true

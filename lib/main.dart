@@ -32,6 +32,7 @@ void main() async {
   //    We do this AFTER runApp so the first frame isn't blocked.
   if (ServiceLocator.hiveConfigStore.onboardingComplete) {
     _triggerBackgroundSmsSync();
+    ServiceLocator.pulseService.start();
   }
 }
 

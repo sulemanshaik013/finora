@@ -31,7 +31,10 @@ class IsarDatabase {
         CategoryOverrideSchema,
       ],
       directory: dir.path,
-      // encryptionKey: encryptionKey,  // Uncomment when upgrading to Isar 4.x
+      // Isar 3.x does not support DB-level encryption; Isar 4.x is abandoned.
+      // Field-level AES-256 encryption is applied via EncryptionService before
+      // any sensitive data reaches this layer. See isar_transaction_repository.dart.
+      // encryptionKey: encryptionKey,
     );
 
     return _instance!;

@@ -124,12 +124,49 @@ class RuleBasedInsightEngine implements InsightEngine {
         if (sp != 0) return sp;
         return a.type.index.compareTo(b.type.index);
       });
+      if (monthlyIncome == null || monthlyIncome == 0) {
+        raw.add(Insight(
+          id: UuidGenerator.generate(),
+          type: InsightType.cashflow, // reuse closest type
+          title: 'Set your income to unlock 6 more insights',
+          body:
+              'Income-based insights (savings rate, commitment load, balance runway) '
+              'are waiting. Tap here to set your monthly income in Settings.',
+          severity: InsightSeverity.neutral,
+          generatedAt: DateTime.now(),
+        ));
+      }
 
+      if (budgets.isEmpty && thisMonth.isNotEmpty) {
+        final topCategory = _topCategoryName(thisMonth);
+        raw.add(Insight(
+          id: UuidGenerator.generate(),
+          type: InsightType.budgetAlert,
+          title: 'Set a budget to get spending alerts',
+          body: topCategory != null
+              ? 'You\'ve been spending on $topCategory. Set a monthly limit to get notified before you overspend.'
+              : 'Set a monthly budget for any category to get overspending alerts.',
+          severity: InsightSeverity.neutral,
+          generatedAt: DateTime.now(),
+        ));
+      }
       return results.take(12).toList();
     } catch (e, stack) {
       AppLogger.error('InsightEngine.generate failed', e, stack);
       return [];
     }
+  }
+
+  String? _topCategoryName(List<Transaction> txns) {
+    if (txns.isEmpty) return null;
+    final byCategory = <int, double>{};
+    for (final t in txns) {
+      byCategory[t.categoryId] =
+          (byCategory[t.categoryId] ?? 0) + t.effectiveAmount;
+    }
+    final topId =
+        byCategory.entries.reduce((a, b) => a.value > b.value ? a : b).key;
+    return _catName(topId);
   }
 
   int _severityPriority(InsightSeverity s) {

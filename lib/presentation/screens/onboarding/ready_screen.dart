@@ -27,6 +27,7 @@ class _ReadyScreenState extends State<ReadyScreen> {
 
   Future<void> _completeOnboarding(BuildContext context) async {
     await ServiceLocator.hiveConfigStore.setOnboardingComplete(true);
+    ServiceLocator.pulseService.start();
     if (mounted) {
       context.go(AppRouter.home); // Replaces stack
     }
@@ -60,7 +61,8 @@ class _ReadyScreenState extends State<ReadyScreen> {
           const SizedBox(height: 16),
           Text(
             'Fynnix is now watching your finances locally. No data leaves your device, ever.',
-            style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary),
+            style:
+                AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary),
             textAlign: TextAlign.center,
           ),
           const Spacer(),
@@ -70,11 +72,13 @@ class _ReadyScreenState extends State<ReadyScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentAmber,
                 foregroundColor: AppTheme.backgroundColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: () => _completeOnboarding(context),
-              child: const Text('Start My Financial Journey', style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              child: const Text('Start My Financial Journey',
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
             ),
           ),
           const SizedBox(height: 24),

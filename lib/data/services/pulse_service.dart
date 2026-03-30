@@ -6,27 +6,28 @@ import '../../domain/models/insight.dart';
 
 class PulseService {
   Timer? _timer;
-  
-  // Singleton instance
+  String? _lastNotificationTitle;
+
   static final PulseService _instance = PulseService._internal();
   factory PulseService() => _instance;
   PulseService._internal();
 
   void start() {
-    // Initial generation on start
-    refreshInsights();
-
     _timer?.cancel();
-    _timer = Timer.periodic(const Duration(minutes: 60), (timer) {
-      if (kDebugMode) {
-        print('Pulse: Triggering periodic insight generation.');
-      }
-      refreshInsights();
+    _schedulePulse();
+    _timer = Timer.periodic(const Duration(minutes: 120), (_) {
+      _schedulePulse();
     });
   }
 
   void stop() {
     _timer?.cancel();
+    _timer = null;
+  }
+
+  // Defer the first pulse by 10s so startup I/O settles first
+  void _schedulePulse() {
+    Future.delayed(const Duration(seconds: 10), refreshInsights);
   }
 
   Future<void> refreshInsights() async {
@@ -40,22 +41,22 @@ class PulseService {
         budgets,
         income,
       );
-      
-      // If any of the insights are 'warning' severity, show a notification
-      for (var insight in insights) {
+
+      for (final insight in insights) {
         if (insight.severity == InsightSeverity.warning) {
-          await ServiceLocator.localNotificationService.showNotification(
-            id: LocalNotificationService.insightAlertId, 
-            title: insight.title, 
-            body: insight.body,
-          );
-          break; // only one notification per batch
+          if (insight.title != _lastNotificationTitle) {
+            _lastNotificationTitle = insight.title;
+            await ServiceLocator.localNotificationService.showNotification(
+              id: LocalNotificationService.insightAlertId,
+              title: insight.title,
+              body: insight.body,
+            );
+          }
+          break; // one notification per pulse
         }
       }
     } catch (e) {
-      if (kDebugMode) {
-        print('Pulse Error: $e');
-      }
+      if (kDebugMode) print('PulseService error: $e');
     }
   }
 }
