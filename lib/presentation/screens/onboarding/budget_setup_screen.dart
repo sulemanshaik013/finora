@@ -26,13 +26,13 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
 
   // Suggested defaults as per prompt
   final Map<int, double> _suggestedAmounts = {
-    1: 12000, // Food
-    2: 4000,  // Transport
-    3: 25000, // Rent
-    4: 5000,  // Entertainment
-    5: 2000,  // Subscriptions
-    6: 8000,  // Shopping
-    7: 3000,  // Health
+    1: 8000, // Food
+    2: 4000, // Transport
+    3: 15000, // Rent
+    4: 5000, // Entertainment
+    5: 2000, // Subscriptions
+    6: 8000, // Shopping
+    7: 3000, // Health
   };
 
   @override
@@ -44,16 +44,17 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
   Future<void> _loadCategories() async {
     final categories = await ServiceLocator.categoryRepository.getAll();
     final existingBudgets = await ServiceLocator.budgetRepository.getAll();
-    
+
     if (mounted) {
       setState(() {
         _categories = categories.where((c) => c.id != 8).toList();
-        
+
         for (final cat in _categories) {
           // 1. Try to find an existing budget in the DB
           final existing = existingBudgets.firstWhere(
             (b) => b.categoryId == cat.id,
-            orElse: () => Budget(categoryId: cat.id, monthlyLimit: -1.0),
+            orElse: () =>
+                Budget(categoryId: cat.id, monthlyLimit: -1.0, limitAmount: 0),
           );
 
           if (existing.monthlyLimit >= 0) {
@@ -90,28 +91,29 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
     for (final cat in _categories) {
       final text = _controllers[cat.id]?.text.replaceAll(',', '') ?? '';
       final amount = double.tryParse(text) ?? 0;
-      
+
       final existing = _existingBudgetsMap[cat.id];
       final budget = Budget(
         categoryId: cat.id,
         monthlyLimit: amount,
         currentSpent: existing?.currentSpent ?? 0,
+        limitAmount: 0,
       );
-      
+
       if (existing != null) {
         budget.id = existing.id;
       }
-      
+
       await ServiceLocator.budgetRepository.save(budget);
     }
-    
+
     if (mounted) {
       // Notify the provider to refresh UI
       Provider.of<BudgetProvider>(context, listen: false).refresh();
       if (ServiceLocator.hiveConfigStore.onboardingComplete) {
         context.pop();
       } else {
-        context.push(AppRouter.onboardingReady);
+        context.push(AppRouter.onboardingPinSetup);
       }
     }
   }
@@ -120,14 +122,14 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
     if (ServiceLocator.hiveConfigStore.onboardingComplete) {
       context.pop();
     } else {
-      context.push(AppRouter.onboardingReady);
+      context.push(AppRouter.onboardingPinSetup);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     final isSettingsMode = ServiceLocator.hiveConfigStore.onboardingComplete;
-    
+
     return OnboardingLayout(
       showBack: isSettingsMode,
       child: Column(
@@ -136,64 +138,70 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
           const SizedBox(height: 16),
           // Progress bar
           if (!isSettingsMode)
-          Row(
-            children: [
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.accentAmber,
-                    borderRadius: BorderRadius.circular(2),
+            Row(
+              children: [
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentAmber,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.accentAmber,
-                    borderRadius: BorderRadius.circular(2),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.accentAmber,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-              const SizedBox(width: 8),
-              Expanded(
-                child: Container(
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: AppTheme.elevatedSurfaceColor,
-                    borderRadius: BorderRadius.circular(2),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Container(
+                    height: 4,
+                    decoration: BoxDecoration(
+                      color: AppTheme.elevatedSurfaceColor,
+                      borderRadius: BorderRadius.circular(2),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ),
+              ],
+            ),
           const SizedBox(height: 32),
           Text('Set your limits', style: AppTextStyles.headingLarge),
           const SizedBox(height: 12),
           Text(
             'We\'ve set some healthy targets based on typical averages. Adjust them to fit your lifestyle.',
-            style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
+            style: AppTextStyles.bodyMedium
+                .copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 24),
           Expanded(
-            child: _isLoading 
-                ? const Center(child: CircularProgressIndicator(color: AppTheme.accentAmber))
+            child: _isLoading
+                ? const Center(
+                    child:
+                        CircularProgressIndicator(color: AppTheme.accentAmber))
                 : _categories.isEmpty
                     ? Center(
                         child: Column(
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            const Icon(Icons.category_outlined, size: 48, color: AppTheme.textMuted),
+                            const Icon(Icons.category_outlined,
+                                size: 48, color: AppTheme.textMuted),
                             const SizedBox(height: 16),
-                            Text('Initializing categories...', style: AppTextStyles.bodyLarge),
+                            Text('Initializing categories...',
+                                style: AppTextStyles.bodyLarge),
                           ],
                         ),
                       )
                     : ListView.separated(
                         itemCount: _categories.length,
-                        separatorBuilder: (context, index) => const SizedBox(height: 12),
+                        separatorBuilder: (context, index) =>
+                            const SizedBox(height: 12),
                         itemBuilder: (context, index) {
                           final cat = _categories[index];
                           return _BudgetSetupRow(
@@ -210,11 +218,14 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
               style: ElevatedButton.styleFrom(
                 backgroundColor: AppTheme.accentAmber,
                 foregroundColor: AppTheme.backgroundColor,
-                shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
+                shape: RoundedRectangleBorder(
+                    borderRadius: BorderRadius.circular(AppTheme.chipRadius)),
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: _saveBudgets,
-              child: Text(isSettingsMode ? 'Save' : 'Next', style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),
+              child: Text(isSettingsMode ? 'Save' : 'Next',
+                  style: const TextStyle(
+                      fontWeight: FontWeight.w600, fontSize: 16)),
             ),
           ),
           if (!isSettingsMode) ...[
@@ -227,7 +238,8 @@ class _BudgetSetupScreenState extends State<BudgetSetupScreen> {
                   foregroundColor: AppTheme.textSecondary,
                   padding: const EdgeInsets.symmetric(vertical: 16),
                 ),
-                child: const Text('Skip for now', style: TextStyle(fontWeight: FontWeight.w500)),
+                child: const Text('Skip for now',
+                    style: TextStyle(fontWeight: FontWeight.w500)),
               ),
             ),
           ],
@@ -274,7 +286,8 @@ class _BudgetSetupRow extends StatelessWidget {
           Expanded(
             child: Text(
               category.name,
-              style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w500),
+              style:
+                  AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w500),
             ),
           ),
           const SizedBox(width: 16),
@@ -283,16 +296,19 @@ class _BudgetSetupRow extends StatelessWidget {
             child: TextField(
               controller: controller,
               keyboardType: TextInputType.number,
-              style: AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
+              style:
+                  AppTextStyles.bodyLarge.copyWith(fontWeight: FontWeight.w600),
               textAlign: TextAlign.right,
               inputFormatters: [
                 FilteringTextInputFormatter.digitsOnly,
               ],
               decoration: InputDecoration(
                 prefixText: '₹ ',
-                prefixStyle: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textMuted),
+                prefixStyle:
+                    AppTextStyles.bodyLarge.copyWith(color: AppTheme.textMuted),
                 isDense: true,
-                contentPadding: const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
+                contentPadding:
+                    const EdgeInsets.symmetric(vertical: 8, horizontal: 0),
                 enabledBorder: const UnderlineInputBorder(
                   borderSide: BorderSide(color: AppTheme.borderColor),
                 ),

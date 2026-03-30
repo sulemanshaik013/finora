@@ -88,9 +88,7 @@ class _TransactionsScreenState extends State<TransactionsScreen> {
 
     final transactions = txProvider.filteredBy(
       searchQuery: _searchController.text,
-      categoryId: _selectedCategoryIds?.isNotEmpty == true
-          ? _selectedCategoryIds!.first
-          : null, // Simplified for now
+      categoryIds: _selectedCategoryIds, // Simplified for now
       // Future: add multiple categories support to Provider
       from: _selectedDateRange?.start ??
           DateTime.now().subtract(Duration(days: _historyDays)),

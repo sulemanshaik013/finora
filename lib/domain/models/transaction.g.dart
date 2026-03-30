@@ -27,59 +27,69 @@ const TransactionSchema = CollectionSchema(
       name: r'amount',
       type: IsarType.double,
     ),
-    r'categoryId': PropertySchema(
+    r'bankName': PropertySchema(
       id: 2,
+      name: r'bankName',
+      type: IsarType.string,
+    ),
+    r'categoryId': PropertySchema(
+      id: 3,
       name: r'categoryId',
       type: IsarType.long,
     ),
     r'dateTime': PropertySchema(
-      id: 3,
+      id: 4,
       name: r'dateTime',
       type: IsarType.dateTime,
     ),
     r'isConfirmed': PropertySchema(
-      id: 4,
+      id: 5,
       name: r'isConfirmed',
       type: IsarType.bool,
     ),
     r'isReimbursement': PropertySchema(
-      id: 5,
+      id: 6,
       name: r'isReimbursement',
       type: IsarType.bool,
     ),
     r'isSplit': PropertySchema(
-      id: 6,
+      id: 7,
       name: r'isSplit',
       type: IsarType.bool,
     ),
     r'merchantName': PropertySchema(
-      id: 7,
+      id: 8,
       name: r'merchantName',
       type: IsarType.string,
     ),
     r'note': PropertySchema(
-      id: 8,
+      id: 9,
       name: r'note',
       type: IsarType.string,
     ),
     r'rawSms': PropertySchema(
-      id: 9,
+      id: 10,
       name: r'rawSms',
       type: IsarType.string,
     ),
+    r'smsBodyHash': PropertySchema(
+      id: 11,
+      name: r'smsBodyHash',
+      type: IsarType.long,
+    ),
     r'source': PropertySchema(
-      id: 10,
+      id: 12,
       name: r'source',
       type: IsarType.byte,
       enumMap: _TransactionsourceEnumValueMap,
     ),
     r'splitShare': PropertySchema(
-      id: 11,
+      id: 13,
       name: r'splitShare',
       type: IsarType.double,
     ),
     r'uuid': PropertySchema(
-      id: 12,
+      id: 14,
       name: r'uuid',
       type: IsarType.string,
     )
@@ -163,6 +173,12 @@ int _transactionEstimateSize(
       bytesCount += 3 + value.length * 3;
     }
   }
+  {
+    final value = object.bankName;
+    if (value != null) {
+      bytesCount += 3 + value.length * 3;
+    }
+  }
   bytesCount += 3 + object.merchantName.length * 3;
   {
     final value = object.note;
@@ -188,17 +204,19 @@ void _transactionSerialize(
 ) {
   writer.writeString(offsets[0], object.accountId);
   writer.writeDouble(offsets[1], object.amount);
-  writer.writeLong(offsets[2], object.categoryId);
-  writer.writeDateTime(offsets[3], object.dateTime);
-  writer.writeBool(offsets[4], object.isConfirmed);
-  writer.writeBool(offsets[5], object.isReimbursement);
-  writer.writeBool(offsets[6], object.isSplit);
-  writer.writeString(offsets[7], object.merchantName);
-  writer.writeString(offsets[8], object.note);
-  writer.writeString(offsets[9], object.rawSms);
-  writer.writeByte(offsets[10], object.source.index);
-  writer.writeDouble(offsets[11], object.splitShare);
-  writer.writeString(offsets[12], object.uuid);
+  writer.writeString(offsets[2], object.bankName);
+  writer.writeLong(offsets[3], object.categoryId);
+  writer.writeDateTime(offsets[4], object.dateTime);
+  writer.writeBool(offsets[5], object.isConfirmed);
+  writer.writeBool(offsets[6], object.isReimbursement);
+  writer.writeBool(offsets[7], object.isSplit);
+  writer.writeString(offsets[8], object.merchantName);
+  writer.writeString(offsets[9], object.note);
+  writer.writeString(offsets[10], object.rawSms);
+  writer.writeLong(offsets[11], object.smsBodyHash);
+  writer.writeByte(offsets[12], object.source.index);
+  writer.writeDouble(offsets[13], object.splitShare);
+  writer.writeString(offsets[14], object.uuid);
 }
 
 Transaction _transactionDeserialize(
@@ -210,19 +228,21 @@ Transaction _transactionDeserialize(
   final object = Transaction(
     accountId: reader.readStringOrNull(offsets[0]),
     amount: reader.readDouble(offsets[1]),
-    categoryId: reader.readLong(offsets[2]),
-    dateTime: reader.readDateTime(offsets[3]),
-    isConfirmed: reader.readBoolOrNull(offsets[4]) ?? false,
-    isReimbursement: reader.readBoolOrNull(offsets[5]) ?? false,
-    isSplit: reader.readBoolOrNull(offsets[6]) ?? false,
-    merchantName: reader.readString(offsets[7]),
-    note: reader.readStringOrNull(offsets[8]),
-    rawSms: reader.readStringOrNull(offsets[9]),
+    bankName: reader.readStringOrNull(offsets[2]),
+    categoryId: reader.readLong(offsets[3]),
+    dateTime: reader.readDateTime(offsets[4]),
+    isConfirmed: reader.readBoolOrNull(offsets[5]) ?? false,
+    isReimbursement: reader.readBoolOrNull(offsets[6]) ?? false,
+    isSplit: reader.readBoolOrNull(offsets[7]) ?? false,
+    merchantName: reader.readString(offsets[8]),
+    note: reader.readStringOrNull(offsets[9]),
+    rawSms: reader.readStringOrNull(offsets[10]),
+    smsBodyHash: reader.readLongOrNull(offsets[11]),
     source:
-        _TransactionsourceValueEnumMap[reader.readByteOrNull(offsets[10])] ??
+        _TransactionsourceValueEnumMap[reader.readByteOrNull(offsets[12])] ??
             TransactionSource.sms,
-    splitShare: reader.readDoubleOrNull(offsets[11]),
-    uuid: reader.readString(offsets[12]),
+    splitShare: reader.readDoubleOrNull(offsets[13]),
+    uuid: reader.readString(offsets[14]),
   );
   object.id = id;
   return object;
@@ -240,27 +260,31 @@ P _transactionDeserializeProp<P>(
     case 1:
       return (reader.readDouble(offset)) as P;
     case 2:
-      return (reader.readLong(offset)) as P;
+      return (reader.readStringOrNull(offset)) as P;
     case 3:
-      return (reader.readDateTime(offset)) as P;
+      return (reader.readLong(offset)) as P;
     case 4:
-      return (reader.readBoolOrNull(offset) ?? false) as P;
+      return (reader.readDateTime(offset)) as P;
     case 5:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 6:
       return (reader.readBoolOrNull(offset) ?? false) as P;
     case 7:
-      return (reader.readString(offset)) as P;
+      return (reader.readBoolOrNull(offset) ?? false) as P;
     case 8:
-      return (reader.readStringOrNull(offset)) as P;
+      return (reader.readString(offset)) as P;
     case 9:
       return (reader.readStringOrNull(offset)) as P;
     case 10:
+      return (reader.readStringOrNull(offset)) as P;
+    case 11:
+      return (reader.readLongOrNull(offset)) as P;
+    case 12:
       return (_TransactionsourceValueEnumMap[reader.readByteOrNull(offset)] ??
           TransactionSource.sms) as P;
-    case 11:
+    case 13:
       return (reader.readDoubleOrNull(offset)) as P;
-    case 12:
+    case 14:
       return (reader.readString(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -931,6 +955,159 @@ extension TransactionQueryFilter
   }
 
   QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'bankName',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'bankName',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> bankNameEqualTo(
+    String? value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameGreaterThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameLessThan(
+    String? value, {
+    bool include = false,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> bankNameBetween(
+    String? lower,
+    String? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'bankName',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameStartsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.startsWith(
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameEndsWith(
+    String value, {
+    bool caseSensitive = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.endsWith(
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameContains(String value, {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.contains(
+        property: r'bankName',
+        value: value,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition> bankNameMatches(
+      String pattern,
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.matches(
+        property: r'bankName',
+        wildcard: pattern,
+        caseSensitive: caseSensitive,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameIsEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'bankName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      bankNameIsNotEmpty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        property: r'bankName',
+        value: '',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
       categoryIdEqualTo(int value) {
     return QueryBuilder.apply(this, (query) {
       return query.addFilterCondition(FilterCondition.equalTo(
@@ -1559,6 +1736,80 @@ extension TransactionQueryFilter
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashIsNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNull(
+        property: r'smsBodyHash',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashIsNotNull() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(const FilterCondition.isNotNull(
+        property: r'smsBodyHash',
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashEqualTo(int? value) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'smsBodyHash',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashGreaterThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'smsBodyHash',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashLessThan(
+    int? value, {
+    bool include = false,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'smsBodyHash',
+        value: value,
+      ));
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterFilterCondition>
+      smsBodyHashBetween(
+    int? lower,
+    int? upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'smsBodyHash',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+      ));
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterFilterCondition> sourceEqualTo(
       TransactionSource value) {
     return QueryBuilder.apply(this, (query) {
@@ -1861,6 +2112,18 @@ extension TransactionQuerySortBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByBankName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'bankName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByBankNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'bankName', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortByCategoryId() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'categoryId', Sort.asc);
@@ -1959,6 +2222,18 @@ extension TransactionQuerySortBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortBySmsBodyHash() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'smsBodyHash', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> sortBySmsBodyHashDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'smsBodyHash', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> sortBySource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.asc);
@@ -2019,6 +2294,18 @@ extension TransactionQuerySortThenBy
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByAmountDesc() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'amount', Sort.desc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByBankName() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'bankName', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenByBankNameDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'bankName', Sort.desc);
     });
   }
 
@@ -2132,6 +2419,18 @@ extension TransactionQuerySortThenBy
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenBySmsBodyHash() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'smsBodyHash', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QAfterSortBy> thenBySmsBodyHashDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'smsBodyHash', Sort.desc);
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QAfterSortBy> thenBySource() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'source', Sort.asc);
@@ -2181,6 +2480,13 @@ extension TransactionQueryWhereDistinct
   QueryBuilder<Transaction, Transaction, QDistinct> distinctByAmount() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'amount');
+    });
+  }
+
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctByBankName(
+      {bool caseSensitive = true}) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'bankName', caseSensitive: caseSensitive);
     });
   }
 
@@ -2236,6 +2542,12 @@ extension TransactionQueryWhereDistinct
     });
   }
 
+  QueryBuilder<Transaction, Transaction, QDistinct> distinctBySmsBodyHash() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'smsBodyHash');
+    });
+  }
+
   QueryBuilder<Transaction, Transaction, QDistinct> distinctBySource() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'source');
@@ -2273,6 +2585,12 @@ extension TransactionQueryProperty
   QueryBuilder<Transaction, double, QQueryOperations> amountProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'amount');
+    });
+  }
+
+  QueryBuilder<Transaction, String?, QQueryOperations> bankNameProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'bankName');
     });
   }
 
@@ -2321,6 +2639,12 @@ extension TransactionQueryProperty
   QueryBuilder<Transaction, String?, QQueryOperations> rawSmsProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'rawSms');
+    });
+  }
+
+  QueryBuilder<Transaction, int?, QQueryOperations> smsBodyHashProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'smsBodyHash');
     });
   }
 

@@ -11,6 +11,7 @@ import 'data/repositories/isar_transaction_repository.dart';
 import 'data/repositories/isar_budget_repository.dart';
 import 'data/repositories/isar_category_repository.dart';
 import 'data/repositories/isar_account_repository.dart';
+import 'data/services/on_device_intelligence.dart';
 import 'data/services/regex_sms_parser_service.dart';
 import 'data/services/telephony_sms_ingestion_service.dart';
 import 'data/services/keyword_categorisation_service.dart';
@@ -29,6 +30,7 @@ class ServiceLocator {
   static late AccountRepository accountRepository;
   static late SmsParserService smsParserService;
   static late CategorisationService categorisationService;
+  static late OnDeviceIntelligence onDeviceIntelligence;
   static late SmsIngestionService smsIngestionService;
   static late InsightEngine insightEngine;
   static late LocalNotificationService localNotificationService;
@@ -55,6 +57,12 @@ class ServiceLocator {
     smsParserService = RegexSmsParserService();
     categorisationService = KeywordCategorisationService(categoryRepository);
     accountDiscoveryService = AccountDiscoveryService(accountRepository);
+
+    onDeviceIntelligence = OnDeviceIntelligence(
+      categoryRepo: categoryRepository,
+      txnRepo: transactionRepository,
+    );
+    await onDeviceIntelligence.initialize();
 
     // SMS Ingestion Pipeline (wired with all dependencies)
     smsIngestionService = TelephonySmsIngestionService(

@@ -1,5 +1,5 @@
 class AppConstants {
-  static const String appName = 'Finora';
+  static const String appName = 'Fynnix';
   
   // Hive Keys
   static const String boxConfig = 'config_box';
@@ -9,5 +9,5 @@ class AppConstants {
   static const String keyUserCurrency = 'user_currency';
   
   // Database
-  static const String isarDbName = 'finora_database';
+  static const String isarDbName = 'fynnix_database';
 }

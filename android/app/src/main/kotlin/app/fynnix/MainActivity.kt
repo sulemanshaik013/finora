@@ -1,4 +1,4 @@
-package app.finora
+package app.fynnix
 
 import io.flutter.embedding.android.FlutterActivity
 

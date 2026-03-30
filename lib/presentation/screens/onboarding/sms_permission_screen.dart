@@ -97,7 +97,7 @@ class _SmsPermissionScreenState extends State<SmsPermissionScreen> {
           Text('Read your bank alerts', style: AppTextStyles.headingLarge),
           const SizedBox(height: 16),
           Text(
-            'To automatically classify your transactions, Finora needs permission to securely read bank SMS alerts. Nothing is uploaded to any server.',
+            'To automatically classify your transactions, Fynnix needs permission to securely read bank SMS alerts. Nothing is uploaded to any server.',
             style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary),
           ),
           const Spacer(flex: 2),

@@ -64,7 +64,7 @@ class _NameSetupScreenState extends State<NameSetupScreen> {
           Text('What should we call you?', style: AppTextStyles.headingLarge),
           const SizedBox(height: 16),
           Text(
-            "This is how Finora will address you. It's stored only on your device.",
+            "This is how Fynnix will address you. It's stored only on your device.",
             style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary),
           ),
           const SizedBox(height: 48),

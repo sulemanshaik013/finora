@@ -24,6 +24,8 @@ class Transaction {
 
   final String? rawSms;
 
+  final int? smsBodyHash;
+
   @Index()
   final DateTime dateTime;
 
@@ -43,6 +45,7 @@ class Transaction {
     required this.source,
     required this.dateTime,
     this.rawSms,
+    this.smsBodyHash,
     this.isConfirmed = false,
     this.isSplit = false,
     this.splitShare,
@@ -53,7 +56,8 @@ class Transaction {
   });
 
   @ignore
-  double get effectiveAmount => (isSplit && splitShare != null) ? splitShare! : amount;
+  double get effectiveAmount =>
+      (isSplit && splitShare != null) ? splitShare! : amount;
 
   Transaction copyWith({
     String? uuid,
@@ -63,6 +67,7 @@ class Transaction {
     TransactionSource? source,
     DateTime? dateTime,
     String? rawSms,
+    int? smsBodyHash,
     bool? isConfirmed,
     bool? isSplit,
     double? splitShare,
@@ -79,6 +84,7 @@ class Transaction {
       source: source ?? this.source,
       dateTime: dateTime ?? this.dateTime,
       rawSms: rawSms ?? this.rawSms,
+      smsBodyHash: smsBodyHash ?? this.smsBodyHash,
       isConfirmed: isConfirmed ?? this.isConfirmed,
       isSplit: isSplit ?? this.isSplit,
       splitShare: splitShare ?? this.splitShare,

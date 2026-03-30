@@ -1,17 +1,50 @@
-# Finora - Your Personal CFO
+# Fynnix - Your Personal CFO
 
-A new Flutter project.
+AI Financial Copilot for India  
+Privacy-first. On-device. No data selling.
 
-## Getting Started
+---
 
-This project is a starting point for a Flutter application.
+## Overview
 
-A few resources to get you started if this is your first Flutter project:
+Fynnix is a financial awareness application designed for the digital payments era.
 
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
+It automatically processes transaction signals (such as SMS alerts), structures them locally, and generates plain-language insights to help users understand their spending.
 
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+This is not an expense tracker.  
+This is an intelligence layer for personal finance.
+
+---
+
+## Core Principles
+
+- Privacy-first architecture
+- On-device data processing
+- Zero raw financial data sent to servers
+- User-controlled data lifecycle
+
+---
+
+## What It Does
+
+- Automatically captures transaction data
+- Categorizes spending intelligently
+- Detects patterns and recurring expenses
+- Generates simple, human-readable insights
+
+Examples:
+- "You spent ₹6,200 on food this week"
+- "Weekend spending is higher than weekdays"
+- "Subscriptions cost you ₹4,200/month"
+
+---
+
+## Key Capabilities
+
+- Unified transaction timeline
+- Smart categorization with learning loop
+- Insight generation engine
+- Subscription detection
+- Budget awareness and alerts
+- Local data encryption
+- App-level authentication (PIN / biometric)

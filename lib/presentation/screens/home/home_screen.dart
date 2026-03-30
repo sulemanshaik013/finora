@@ -221,7 +221,7 @@ class _HomeScreenState extends State<HomeScreen> {
           const Icon(Icons.account_balance_wallet_outlined,
               size: 48, color: AppTheme.accentAmber),
           const SizedBox(height: 16),
-          Text('Welcome to Finora', style: AppTextStyles.headingSmall),
+          Text('Welcome to Fynnix', style: AppTextStyles.headingSmall),
           const SizedBox(height: 8),
           Text(
             'We couldn\'t find any bank SMS on your device yet. Start by adding a transaction or try our sample data.',

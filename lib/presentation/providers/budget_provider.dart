@@ -8,11 +8,12 @@ import '../../data/services/local_notification_service.dart';
 
 class BudgetProvider extends ChangeNotifier {
   final BudgetRepository _budgetRepository = ServiceLocator.budgetRepository;
-  final TransactionRepository _transactionRepository = ServiceLocator.transactionRepository;
-  
+  final TransactionRepository _transactionRepository =
+      ServiceLocator.transactionRepository;
+
   List<Budget> _budgets = [];
   List<Budget> get budgets => _budgets;
-  
+
   Map<int, double> _categorySpending = {};
   Map<int, double> get categorySpending => _categorySpending;
 
@@ -24,14 +25,14 @@ class BudgetProvider extends ChangeNotifier {
     _budgets = await _budgetRepository.getAll();
     _recalculateSpending();
     notifyListeners();
-    
+
     // Listen for changes in budgets or transactions
     _budgetRepository.watchAll().listen((budgets) {
       _budgets = budgets;
       _recalculateSpending();
       notifyListeners();
     });
-    
+
     _transactionRepository.watchAll().listen((_) {
       _recalculateSpending();
       notifyListeners();
@@ -46,12 +47,13 @@ class BudgetProvider extends ChangeNotifier {
     final transactions = await _transactionRepository.getAll();
     final now = DateTime.now();
     final firstDay = DateTime(now.year, now.month, 1);
-    
+
     _categorySpending = {};
     for (var t in transactions.where((t) => t.dateTime.isAfter(firstDay))) {
-      _categorySpending[t.categoryId] = (_categorySpending[t.categoryId] ?? 0.0) + t.effectiveAmount;
+      _categorySpending[t.categoryId] =
+          (_categorySpending[t.categoryId] ?? 0.0) + t.effectiveAmount;
     }
-    
+
     // Check for budget breaches and notify
     for (var budget in _budgets) {
       final spent = _categorySpending[budget.categoryId] ?? 0.0;
@@ -59,7 +61,8 @@ class BudgetProvider extends ChangeNotifier {
         ServiceLocator.localNotificationService.showNotification(
           id: LocalNotificationService.budgetWarningId + budget.categoryId,
           title: 'Budget Alert',
-          body: 'You have exceeded your monthly limit for category ${budget.categoryId}.',
+          body:
+              'You have exceeded your monthly limit for category ${budget.categoryId}.',
         );
       }
     }
@@ -78,10 +81,9 @@ class BudgetProvider extends ChangeNotifier {
   }
 
   double getRemainingAmountForCategory(int categoryId) {
-    final budget = _budgets.firstWhere(
-      (b) => b.categoryId == categoryId, 
-      orElse: () => Budget(categoryId: categoryId, monthlyLimit: 0)
-    );
+    final budget = _budgets.firstWhere((b) => b.categoryId == categoryId,
+        orElse: () =>
+            Budget(categoryId: categoryId, monthlyLimit: 0, limitAmount: 0));
     final spent = getSpentAmountForCategory(categoryId);
     return budget.monthlyLimit - spent;
   }

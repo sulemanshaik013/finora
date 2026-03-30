@@ -31,8 +31,8 @@ class LocalNotificationService {
   }) async {
     const AndroidNotificationDetails androidNotificationDetails =
         AndroidNotificationDetails(
-      'finora_alerts',
-      'Finora Alerts',
+      'fynnix_alerts',
+      'Fynnix Alerts',
       channelDescription: 'Financial notifications and insights',
       importance: Importance.max,
       priority: Priority.high,

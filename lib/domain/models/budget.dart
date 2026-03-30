@@ -11,21 +11,25 @@ class Budget {
 
   final double monthlyLimit;
 
+  final double limitAmount;
+
   final double currentSpent;
 
   Budget({
     required this.categoryId,
     required this.monthlyLimit,
+    required this.limitAmount,
     this.currentSpent = 0,
   });
 
   @ignore
-  double get percentUsed => monthlyLimit > 0 ? (currentSpent / monthlyLimit).clamp(0.0, 1.0) : 0.0;
+  double get percentUsed =>
+      monthlyLimit > 0 ? (currentSpent / monthlyLimit).clamp(0.0, 1.0) : 0.0;
 
   @ignore
   bool get isOverBudget => currentSpent > monthlyLimit;
 
   @ignore
-  double get remainingAmount => (monthlyLimit - currentSpent).clamp(0.0, double.infinity);
-
+  double get remainingAmount =>
+      (monthlyLimit - currentSpent).clamp(0.0, double.infinity);
 }

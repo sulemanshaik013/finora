@@ -26,7 +26,7 @@ void main() async {
   }
 
   // 3. Run the app
-  runApp(const FinoraApp());
+  runApp(const FynnixApp());
 
   // 4. Fire-and-forget background SMS sync (only if onboarding is done)
   //    We do this AFTER runApp so the first frame isn't blocked.
@@ -53,15 +53,46 @@ Future<void> _seedCategories() async {
 /// Kicks off the SMS ingestion pipeline in the background.
 /// Wrapped in try/catch so the app never crashes here.
 void _triggerBackgroundSmsSync() {
-  ServiceLocator.smsIngestionService.syncFromInbox().then((result) {
-    AppLogger.debug('main: background SMS sync complete — $result');
-  }).catchError((e, stack) {
-    AppLogger.error('main: background SMS sync error', e, stack);
+  // Delay 3 seconds so the first frame renders before any DB work starts
+  Future.delayed(const Duration(seconds: 3), () {
+    ServiceLocator.smsIngestionService.syncFromInbox().then((result) {
+      AppLogger.debug('main: background SMS sync complete — $result');
+    }).catchError((e, stack) {
+      AppLogger.error('main: background SMS sync error', e, stack);
+    });
   });
 }
 
-class FinoraApp extends StatelessWidget {
-  const FinoraApp({super.key});
+class FynnixApp extends StatefulWidget {
+  const FynnixApp({super.key});
+
+  @override
+  State<FynnixApp> createState() => _FynnixAppState();
+}
+
+class _FynnixAppState extends State<FynnixApp> with WidgetsBindingObserver {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addObserver(this);
+  }
+
+  @override
+  void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    super.dispose();
+  }
+
+  @override
+  void didChangeAppLifecycleState(AppLifecycleState state) {
+    // When user presses Home button or switches apps — lock the app
+    if (state == AppLifecycleState.paused ||
+        state == AppLifecycleState.detached) {
+      AppRouter.lockApp();
+      AppRouter.router
+          .refresh(); // tells the router to re-run its redirect guard
+    }
+  }
 
   @override
   Widget build(BuildContext context) {

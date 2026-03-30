@@ -29,13 +29,13 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text('How Finora Works', style: AppTextStyles.headingMedium),
+              Text('How Fynnix Works', style: AppTextStyles.headingMedium),
               const SizedBox(height: 16),
               _buildBullet(
                   'All your data stays exclusively on this device. No servers.'),
               const SizedBox(height: 12),
               _buildBullet(
-                  'Finora automatically reads bank SMS alerts to track spending.'),
+                  'Fynnix automatically reads bank SMS alerts to track spending.'),
               const SizedBox(height: 12),
               _buildBullet(
                   'Get AI-driven insights without exposing your transaction history to the cloud.'),
@@ -92,7 +92,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
           const SizedBox(height: 20),
           Center(
             child: SvgPicture.asset(
-              'assets/images/finora_logo.svg',
+              'assets/images/fynnix_logo.svg',
               height: 180,
               width: 180,
             ),
@@ -121,7 +121,7 @@ class _WelcomeScreenState extends State<WelcomeScreen> {
                 padding: const EdgeInsets.symmetric(vertical: 16),
               ),
               onPressed: () {
-                context.push(AppRouter.onboardingSms);
+                context.push(AppRouter.onboardingConsent);
               },
               child: const Text('Get started',
                   style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16)),

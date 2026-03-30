@@ -59,7 +59,7 @@ class _ReadyScreenState extends State<ReadyScreen> {
           Text('You\'re all set!', style: AppTextStyles.displayLarge),
           const SizedBox(height: 16),
           Text(
-            'Finora is now watching your finances locally. No data leaves your device, ever.',
+            'Fynnix is now watching your finances locally. No data leaves your device, ever.',
             style: AppTextStyles.bodyLarge.copyWith(color: AppTheme.textSecondary),
             textAlign: TextAlign.center,
           ),

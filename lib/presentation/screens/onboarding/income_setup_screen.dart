@@ -124,7 +124,7 @@ class _IncomeSetupScreenState extends State<IncomeSetupScreen> {
           Text(isSettingsMode ? 'Update monthly income' : 'What is your monthly income?', style: AppTextStyles.headingLarge),
           const SizedBox(height: 16),
           Text(
-            'This helps Finora calculate your savings rate and suggest realistic budgets. You can change this later.',
+            'This helps Fynnix calculate your savings rate and suggest realistic budgets. You can change this later.',
             style: AppTextStyles.bodyMedium.copyWith(color: AppTheme.textSecondary),
           ),
           const Spacer(),

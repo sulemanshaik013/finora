@@ -6,12 +6,14 @@ import '../../service_locator.dart';
 import '../../core/utils/app_logger.dart';
 
 class TransactionProvider extends ChangeNotifier {
-  final TransactionRepository _repository = ServiceLocator.transactionRepository;
+  final TransactionRepository _repository =
+      ServiceLocator.transactionRepository;
 
   List<Transaction> _all = [];
   List<Transaction> get all => _all;
 
-  List<Transaction> get unconfirmed => _all.where((t) => !t.isConfirmed).toList();
+  List<Transaction> get unconfirmed =>
+      _all.where((t) => !t.isConfirmed).toList();
 
   bool _isLoading = false;
   bool get isLoading => _isLoading;
@@ -60,15 +62,15 @@ class TransactionProvider extends ChangeNotifier {
   }
 
   List<Transaction> filteredBy({
-    int? categoryId,
+    List<int>? categoryIds, // CHANGED: was single int? categoryId
     DateTime? from,
     DateTime? to,
     String? searchQuery,
   }) {
     var list = _all;
 
-    if (categoryId != null) {
-      list = list.where((t) => t.categoryId == categoryId).toList();
+    if (categoryIds != null && categoryIds.isNotEmpty) {
+      list = list.where((t) => categoryIds.contains(t.categoryId)).toList();
     }
 
     if (from != null && to != null) {
@@ -94,7 +96,9 @@ class TransactionProvider extends ChangeNotifier {
     final now = DateTime.now();
     final firstDay = DateTime(now.year, now.month, 1);
     return _all
-        .where((t) => t.dateTime.isAfter(firstDay) && t.source != TransactionSource.csvImport)
+        .where((t) =>
+            t.dateTime.isAfter(firstDay) &&
+            t.source != TransactionSource.csvImport)
         .fold(0.0, (sum, t) => sum + t.effectiveAmount);
   }
 
@@ -130,8 +134,8 @@ class TransactionProvider extends ChangeNotifier {
   Future<void> recategorise(Transaction t, int newCategoryId) async {
     final updated = t.copyWith(categoryId: newCategoryId);
     await _repository.update(updated);
-    await ServiceLocator.categoryRepository.saveOverride(
-        t.merchantName, newCategoryId);
+    await ServiceLocator.categoryRepository
+        .saveOverride(t.merchantName, newCategoryId);
   }
 
   Future<void> delete(String uuid) async {
@@ -149,7 +153,8 @@ class TransactionProvider extends ChangeNotifier {
   /// reload is needed here.
   Future<void> syncFromSms() async {
     if (_isSyncing) {
-      AppLogger.debug('TransactionProvider.syncFromSms: already syncing, skipped');
+      AppLogger.debug(
+          'TransactionProvider.syncFromSms: already syncing, skipped');
       return;
     }
 

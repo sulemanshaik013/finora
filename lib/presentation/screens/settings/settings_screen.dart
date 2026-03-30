@@ -184,7 +184,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
                   const SizedBox(height: 48),
                   Center(
                     child: Text(
-                      '© 2026 Finora • Developed by Vishal',
+                      '© 2026 Fynnix • Designed & Developed by Vishal',
                       style: AppTextStyles.labelSmall
                           .copyWith(color: AppTheme.textMuted),
                     ),

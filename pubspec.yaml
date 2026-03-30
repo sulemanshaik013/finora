@@ -1,4 +1,4 @@
-name: finora
+name: fynnix
 description: A privacy-first personal financial awareness app for India.
 version: 1.0.0+1
 
@@ -27,6 +27,7 @@ dependencies:
   path_provider: ^2.1.2
   equatable: ^2.0.5
   flutter_svg: ^2.0.10
+  crypto: ^3.0.3
 
 dev_dependencies:
   flutter_test:
@@ -44,7 +45,8 @@ flutter:
 flutter_launcher_icons:
   android: true
   ios: true
-  image_path: "assets/images/finora_launcher_icon.png"
+  image_path: "assets/images/fynnix_launcher_icon.png"
   min_sdk_android: 21
   adaptive_icon_background: "#000000"
-  adaptive_icon_foreground: "assets/images/finora_launcher_icon.png"
+  adaptive_icon_foreground: "assets/images/fynnix_launcher_icon.png"
+

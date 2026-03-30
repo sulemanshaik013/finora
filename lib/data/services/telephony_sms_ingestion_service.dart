@@ -1,3 +1,5 @@
+import 'package:fynnix/service_locator.dart';
+
 import '../../core/utils/app_logger.dart';
 import '../../core/utils/uuid_generator.dart';
 import '../../domain/models/transaction.dart';
@@ -7,20 +9,12 @@ import '../../domain/services/sms_ingestion_service.dart';
 import '../../domain/services/sms_parser_service.dart';
 import 'account_discovery_service.dart';
 
-/// Concrete implementation of [SmsIngestionService].
-///
-/// Pipeline:
-///   fetch bank SMS → parse → categorise → dedup → save
-///
-/// This class contains ONLY pure Dart business logic.
-/// No Flutter UI code belongs here.
 class TelephonySmsIngestionService implements SmsIngestionService {
   final SmsParserService _parser;
   final CategorisationService _categorisation;
   final TransactionRepository _repository;
   final AccountDiscoveryService _accountDiscovery;
 
-  /// Tolerance window for duplicate detection (±2 minutes).
   static const _kDuplicateWindow = Duration(minutes: 2);
 
   TelephonySmsIngestionService({
@@ -33,10 +27,6 @@ class TelephonySmsIngestionService implements SmsIngestionService {
         _repository = repository,
         _accountDiscovery = accountDiscovery;
 
-  // ---------------------------------------------------------------------------
-  // Public API
-  // ---------------------------------------------------------------------------
-
   @override
   Future<SmsIngestionResult> syncFromInbox() async {
     int totalFetched = 0;
@@ -45,12 +35,10 @@ class TelephonySmsIngestionService implements SmsIngestionService {
     int totalSkipped = 0;
 
     try {
-      // 1. Fetch bank SMS messages from the device inbox
       final messages = await _parser.fetchRecentMessages();
       totalFetched = messages.length;
       AppLogger.debug('SmsIngestion: $totalFetched bank messages fetched');
 
-      // 2. Process each message
       for (final msg in messages) {
         final body = msg.body;
         if (body == null || body.trim().isEmpty) {
@@ -59,107 +47,117 @@ class TelephonySmsIngestionService implements SmsIngestionService {
         }
 
         try {
-          // 3. Parse the raw SMS text
           final parsed = _parser.parse(body);
+          ServiceLocator.onDeviceIntelligence.parse(body, sender: msg.address);
           if (parsed == null) {
-            AppLogger.debug('SmsIngestion: could not parse → ${body.substring(0, body.length.clamp(0, 60))}…');
+            AppLogger.debug('SmsIngestion: could not parse message');
             continue;
           }
           totalParsed++;
 
-          // 4. Use the SMS timestamp for dateTime; fall back to DateTime.now()
           final txDateTime = msg.date ?? DateTime.now();
 
-          // 5. Duplicate check
+          // Duplicate check
           final isDup = await _isDuplicate(
             amount: parsed.amount,
             merchantName: parsed.merchantName,
             dateTime: txDateTime,
+            smsBodyHash: _fnv32Hash(body),
           );
           if (isDup) {
-            AppLogger.debug('SmsIngestion: duplicate skipped — ${parsed.merchantName} ₹${parsed.amount}');
+            AppLogger.debug('SmsIngestion: duplicate skipped');
             totalSkipped++;
             continue;
           }
 
-          // 6. Categorise
-          final categoryId = _categorisation.categorise(parsed.merchantName);
-
-          // 7. Auto-discover or bind to an Account
-          final linkedAccountId = await _accountDiscovery.discoverAndLinkAccount(
-            accountIdentifier: parsed.accountIdentifier,
-            bankName: parsed.bankName,
+          // Enrich with OnDeviceIntelligence layer
+          final intel = ServiceLocator.onDeviceIntelligence.parse(
+            body,
+            sender: msg.address,
           );
 
-          // 8. Build Transaction
+          // Pick the best merchant name
+          final bestMerchantName = (intel.isFinancial &&
+                  intel.merchantNormalized != null &&
+                  intel.merchantNormalized != 'Unknown' &&
+                  intel.merchantNormalized!.isNotEmpty)
+              ? intel.merchantNormalized!
+              : parsed.merchantName;
+
+          // Categorise
+          final categoryId = _categorisation.categorise(bestMerchantName);
+
+          // Auto-discover or bind to an Account
+          final linkedAccountId =
+              await _accountDiscovery.discoverAndLinkAccount(
+            accountIdentifier: parsed.accountIdentifier,
+            bankName: parsed.bankName ?? intel.bankName,
+          );
+
+          // Build Transaction
           final transaction = Transaction(
             uuid: UuidGenerator.generate(),
             amount: parsed.amount,
-            merchantName: parsed.merchantName,
+            merchantName: bestMerchantName,
             categoryId: categoryId,
             source: TransactionSource.sms,
-            rawSms: body,           // store original SMS text
-            dateTime: txDateTime,   // real SMS timestamp
-            isConfirmed: false,     // user reviews on Transactions screen
-            bankName: parsed.bankName,
-            accountId: linkedAccountId, // Connect the transaction to the specific bank account
+            rawSms: body,
+            smsBodyHash: _fnv32Hash(body),
+            dateTime: txDateTime,
+            isConfirmed: false,
+            bankName: parsed.bankName ?? intel.bankName,
+            accountId: linkedAccountId,
           );
 
-          // 9. Persist
+          // Persist
           await _repository.save(transaction);
-          totalSaved++;
-          AppLogger.debug('SmsIngestion: saved — ${parsed.merchantName} ₹${parsed.amount} @ $txDateTime');
 
+          totalSaved++;
+          AppLogger.debug(
+              'SmsIngestion: saved — ${parsed.merchantName} ₹${parsed.amount}');
         } catch (e, stack) {
-          // Individual message failure must never crash the whole pipeline
-          AppLogger.error('SmsIngestion: error processing single message', e, stack);
+          AppLogger.error('SmsIngestion: error processing message', e, stack);
           totalSkipped++;
         }
       }
-
-      final result = SmsIngestionResult(
-        totalFetched: totalFetched,
-        totalParsed: totalParsed,
-        totalSaved: totalSaved,
-        totalSkipped: totalSkipped,
-      );
-      AppLogger.debug('SmsIngestion complete: $result');
-      return result;
-
     } catch (e, stack) {
-      // Top-level fail-safe: the app must never crash due to SMS parsing
-      AppLogger.error('SmsIngestion: fatal error in syncFromInbox', e, stack);
-      return SmsIngestionResult(
-        totalFetched: totalFetched,
-        totalParsed: totalParsed,
-        totalSaved: totalSaved,
-        totalSkipped: totalSkipped,
-      );
+      AppLogger.error('SmsIngestion: syncFromInbox failed', e, stack);
     }
+
+    return SmsIngestionResult(
+      totalFetched: totalFetched,
+      totalParsed: totalParsed,
+      totalSaved: totalSaved,
+      totalSkipped: totalSkipped,
+    );
   }
 
-  // ---------------------------------------------------------------------------
-  // Helpers
-  // ---------------------------------------------------------------------------
+  // Duplicate detection
 
-  /// Returns true if a transaction with the same amount and merchant already
-  /// exists within [_kDuplicateWindow] of [dateTime].
   Future<bool> _isDuplicate({
     required double amount,
     required String merchantName,
     required DateTime dateTime,
+    required int smsBodyHash,
   }) async {
-    try {
-      final from = dateTime.subtract(_kDuplicateWindow);
-      final to = dateTime.add(_kDuplicateWindow);
-      final existing = await _repository.getByDateRange(from, to);
-      return existing.any(
-        (t) => t.amount == amount &&
-            t.merchantName.toLowerCase() == merchantName.toLowerCase(),
-      );
-    } catch (e, stack) {
-      AppLogger.error('SmsIngestion._isDuplicate failed', e, stack);
-      return false; // default to NOT a duplicate so we don't lose data
+    final from = dateTime.subtract(_kDuplicateWindow);
+    final to = dateTime.add(_kDuplicateWindow);
+    final candidates = await _repository.getByDateRange(from, to);
+
+    return candidates.any((t) =>
+        t.amount == amount &&
+        t.merchantName == merchantName &&
+        (t.smsBodyHash == null || t.smsBodyHash == smsBodyHash));
+  }
+
+  int _fnv32Hash(String input) {
+    const int fnvPrime = 0x01000193;
+    const int fnvOffset = 0x811c9dc5;
+    var hash = fnvOffset;
+    for (final byte in input.codeUnits) {
+      hash ^= byte;
+      hash = (hash * fnvPrime) & 0xFFFFFFFF;
     }
+    return hash;
   }
 }

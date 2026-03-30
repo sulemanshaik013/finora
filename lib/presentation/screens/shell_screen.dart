@@ -19,7 +19,8 @@ class ShellScreen extends StatelessWidget {
         ),
         child: NavigationBar(
           backgroundColor: AppTheme.surfaceColor,
-          indicatorColor: AppTheme.elevatedSurfaceColor, // To highlight selected item
+          indicatorColor:
+              AppTheme.elevatedSurfaceColor, // To highlight selected item
           selectedIndex: navigationShell.currentIndex,
           onDestinationSelected: (index) {
             navigationShell.goBranch(
@@ -42,6 +43,11 @@ class ShellScreen extends StatelessWidget {
               icon: Icon(Icons.bar_chart, color: AppTheme.textMuted),
               selectedIcon: Icon(Icons.bar_chart, color: AppTheme.accentAmber),
               label: 'Insights',
+            ),
+            NavigationDestination(
+              icon: Icon(Icons.autorenew, color: AppTheme.textMuted),
+              selectedIcon: Icon(Icons.autorenew, color: AppTheme.accentAmber),
+              label: 'Subscriptions',
             ),
             NavigationDestination(
               icon: Icon(Icons.settings, color: AppTheme.textMuted),

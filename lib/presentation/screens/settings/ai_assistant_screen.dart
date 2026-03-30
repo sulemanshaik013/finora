@@ -17,7 +17,7 @@ class AiAssistantScreen extends StatelessWidget {
           icon: const Icon(Icons.arrow_back, color: AppTheme.textPrimary),
           onPressed: () => context.pop(),
         ),
-        title: Text('Finora Assistant', style: AppTextStyles.headingSmall),
+        title: Text('Fynnix Assistant', style: AppTextStyles.headingSmall),
         centerTitle: true,
       ),
       body: Column(
@@ -61,7 +61,7 @@ class AiAssistantScreen extends StatelessWidget {
             child: TextField(
               enabled: false,
               decoration: InputDecoration(
-                hintText: 'Ask Finora anything...',
+                hintText: 'Ask Fynnix anything...',
                 hintStyle: AppTextStyles.bodyMedium
                     .copyWith(color: AppTheme.textMuted),
                 filled: true,

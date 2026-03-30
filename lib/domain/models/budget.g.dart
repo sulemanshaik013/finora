@@ -27,8 +27,13 @@ const BudgetSchema = CollectionSchema(
       name: r'currentSpent',
       type: IsarType.double,
     ),
-    r'monthlyLimit': PropertySchema(
+    r'limitAmount': PropertySchema(
       id: 2,
+      name: r'limitAmount',
+      type: IsarType.double,
+    ),
+    r'monthlyLimit': PropertySchema(
+      id: 3,
       name: r'monthlyLimit',
       type: IsarType.double,
     )
@@ -78,7 +83,8 @@ void _budgetSerialize(
 ) {
   writer.writeLong(offsets[0], object.categoryId);
   writer.writeDouble(offsets[1], object.currentSpent);
-  writer.writeDouble(offsets[2], object.monthlyLimit);
+  writer.writeDouble(offsets[2], object.limitAmount);
+  writer.writeDouble(offsets[3], object.monthlyLimit);
 }
 
 Budget _budgetDeserialize(
@@ -90,7 +96,8 @@ Budget _budgetDeserialize(
   final object = Budget(
     categoryId: reader.readLong(offsets[0]),
     currentSpent: reader.readDoubleOrNull(offsets[1]) ?? 0,
-    monthlyLimit: reader.readDouble(offsets[2]),
+    limitAmount: reader.readDouble(offsets[2]),
+    monthlyLimit: reader.readDouble(offsets[3]),
   );
   object.id = id;
   return object;
@@ -108,6 +115,8 @@ P _budgetDeserializeProp<P>(
     case 1:
       return (reader.readDoubleOrNull(offset) ?? 0) as P;
     case 2:
+      return (reader.readDouble(offset)) as P;
+    case 3:
       return (reader.readDouble(offset)) as P;
     default:
       throw IsarError('Unknown property with id $propertyId');
@@ -522,6 +531,68 @@ extension BudgetQueryFilter on QueryBuilder<Budget, Budget, QFilterCondition> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> limitAmountEqualTo(
+    double value, {
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.equalTo(
+        property: r'limitAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> limitAmountGreaterThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.greaterThan(
+        include: include,
+        property: r'limitAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> limitAmountLessThan(
+    double value, {
+    bool include = false,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.lessThan(
+        include: include,
+        property: r'limitAmount',
+        value: value,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterFilterCondition> limitAmountBetween(
+    double lower,
+    double upper, {
+    bool includeLower = true,
+    bool includeUpper = true,
+    double epsilon = Query.epsilon,
+  }) {
+    return QueryBuilder.apply(this, (query) {
+      return query.addFilterCondition(FilterCondition.between(
+        property: r'limitAmount',
+        lower: lower,
+        includeLower: includeLower,
+        upper: upper,
+        includeUpper: includeUpper,
+        epsilon: epsilon,
+      ));
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterFilterCondition> monthlyLimitEqualTo(
     double value, {
     double epsilon = Query.epsilon,
@@ -614,6 +685,18 @@ extension BudgetQuerySortBy on QueryBuilder<Budget, Budget, QSortBy> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterSortBy> sortByLimitAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'limitAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterSortBy> sortByLimitAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'limitAmount', Sort.desc);
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterSortBy> sortByMonthlyLimit() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'monthlyLimit', Sort.asc);
@@ -664,6 +747,18 @@ extension BudgetQuerySortThenBy on QueryBuilder<Budget, Budget, QSortThenBy> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QAfterSortBy> thenByLimitAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'limitAmount', Sort.asc);
+    });
+  }
+
+  QueryBuilder<Budget, Budget, QAfterSortBy> thenByLimitAmountDesc() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addSortBy(r'limitAmount', Sort.desc);
+    });
+  }
+
   QueryBuilder<Budget, Budget, QAfterSortBy> thenByMonthlyLimit() {
     return QueryBuilder.apply(this, (query) {
       return query.addSortBy(r'monthlyLimit', Sort.asc);
@@ -690,6 +785,12 @@ extension BudgetQueryWhereDistinct on QueryBuilder<Budget, Budget, QDistinct> {
     });
   }
 
+  QueryBuilder<Budget, Budget, QDistinct> distinctByLimitAmount() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addDistinctBy(r'limitAmount');
+    });
+  }
+
   QueryBuilder<Budget, Budget, QDistinct> distinctByMonthlyLimit() {
     return QueryBuilder.apply(this, (query) {
       return query.addDistinctBy(r'monthlyLimit');
@@ -713,6 +814,12 @@ extension BudgetQueryProperty on QueryBuilder<Budget, Budget, QQueryProperty> {
   QueryBuilder<Budget, double, QQueryOperations> currentSpentProperty() {
     return QueryBuilder.apply(this, (query) {
       return query.addPropertyName(r'currentSpent');
+    });
+  }
+
+  QueryBuilder<Budget, double, QQueryOperations> limitAmountProperty() {
+    return QueryBuilder.apply(this, (query) {
+      return query.addPropertyName(r'limitAmount');
     });
   }
 
